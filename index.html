@@ -590,7 +590,7 @@ th:first-child, td:first-child { text-align: left; }
   function exportChats() {
     const text = chats.map(c => [`# ${c.title}`, new Date(c.at || parseInt(c.id)).toLocaleString(tr("ko", "en")), ...(c.file ? [`${tr("파일", "File")}: ${c.file.name}`] : []), "",
       ...c.turns.map(t => `${name || tr("나", "Me")}: ${t.user}\n${t.model}: ${t.bot}\n`)].join("\n")).join("\n\n");
-    const a = make("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain" })), download: `wizard-${tr("대화", "chats")}-${new Date().toLocaleDateString("sv")}.txt` });
+    const a = make("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain" })), download: `quillhat-${tr("대화", "chats")}-${new Date().toLocaleDateString("sv")}.txt` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
