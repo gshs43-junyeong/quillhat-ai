@@ -1,0 +1,10 @@
+#!/bin/zsh
+# Builds the program when its code changed, then runs it.
+#   ./ai prepare    ./ai train    ./ai reinforce    ./ai chat    ./ai --help
+set -e
+cd "${0:A:h}"
+[[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+cargo build --release --quiet
+# Keep the Mac awake for as long as a training runs.
+[[ "$*" == *train* || "$*" == *reinforce* ]] && caffeinate -i -w $$ &
+exec ./target/release/chat-ai "$@"

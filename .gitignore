@@ -1,0 +1,9 @@
+# Only these are published.
+/target
+/data/*
+!/data/dictionary.txt
+!/data/dictionary-license.txt
+/models/*
+!/models/wizard-v1.0-flash
+optimizer.safetensors
+.DS_Store
