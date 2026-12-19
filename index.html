@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +18,7 @@
   dark.addEventListener("change", setTheme);
   addEventListener("storage", setTheme); // Changed in another tab.
   // Korean or English. The page reads the language from <html lang>.
-  window.savedLang = () => { try { return JSON.parse(localStorage.getItem("wizard.lang")) === "en" ? "en" : "ko"; } catch { return "ko"; } };
+  window.savedLang = () => { try { return JSON.parse(localStorage.getItem("wizard.lang")) === "ko" ? "ko" : "en"; } catch { return "en"; } };
   document.documentElement.lang = savedLang();
 }
 </script>
@@ -325,112 +325,112 @@ th:first-child, td:first-child { text-align: left; }
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L19.500 9M19.500 4.500V9H15M19.500 12a7.500 7.500 0 0 1-13 5.100L4.500 15M4.500 19.500V15H9"/></symbol>
 </svg>
 
-<aside aria-label="메뉴">
+<aside aria-label="Menu">
   <div class="top">
     <strong><svg class="hat" aria-hidden="true"><use href="#hat"/></svg>Quillhat</strong>
-    <button class="icon" id="close" type="button" aria-label="사이드바 닫기"><svg class="i"><use href="#i-panel"/></svg></button>
+    <button class="icon" id="close" type="button" aria-label="Close sidebar"><svg class="i"><use href="#i-panel"/></svg></button>
   </div>
-  <button class="row" id="new" type="button"><svg class="i"><use href="#i-new"/></svg><span>새 채팅</span></button>
-  <ul id="chats" aria-label="지난 채팅"></ul>
+  <button class="row" id="new" type="button"><svg class="i"><use href="#i-new"/></svg><span>New chat</span></button>
+  <ul id="chats" aria-label="Past chats"></ul>
   <button class="row" id="me" type="button" popovertarget="account"><span class="face" id="face"></span><span class="who"><span id="myname"></span></span></button>
 </aside>
 <div id="account" popover>
-  <button class="row" data-do="usage" type="button"><svg class="i"><use href="#i-chart"/></svg><span>사용량</span></button>
-  <button class="row" data-do="settings" type="button"><svg class="i"><use href="#i-gear"/></svg><span>설정</span></button>
-  <a class="row" href="intro.html"><svg class="i"><use href="#i-hat"/></svg><span>Wizard v1.0 flash 소개</span></a>
+  <button class="row" data-do="usage" type="button"><svg class="i"><use href="#i-chart"/></svg><span>Usage</span></button>
+  <button class="row" data-do="settings" type="button"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button>
+  <a class="row" href="intro.html"><svg class="i"><use href="#i-hat"/></svg><span>About Quillhat</span></a>
 </div>
 <div id="chatmenu" popover>
-  <button class="row" id="rename" type="button"><svg class="i"><use href="#i-pen"/></svg><span>이름 바꾸기</span></button>
-  <button class="row red" id="delete" type="button"><svg class="i"><use href="#i-bin"/></svg><span>삭제</span></button>
+  <button class="row" id="rename" type="button"><svg class="i"><use href="#i-pen"/></svg><span>Rename</span></button>
+  <button class="row red" id="delete" type="button"><svg class="i"><use href="#i-bin"/></svg><span>Delete</span></button>
 </div>
 <div id="toast" role="status"></div>
 <div id="shade"></div>
 
 <main>
   <header>
-    <button class="icon" id="menu" type="button" aria-label="사이드바 열기"><svg class="i"><use href="#i-panel"/></svg></button>
+    <button class="icon" id="menu" type="button" aria-label="Open sidebar"><svg class="i"><use href="#i-panel"/></svg></button>
     <h2 id="title"></h2>
   </header>
   <div id="log" aria-live="polite"></div>
   <div class="space only-home"></div>
   <div class="mid only-home" id="hello">
-    <div><h1 id="greet"></h1><p>영어로 대화할 수 있어요.</p></div>
+    <div><h1 id="greet"></h1><p>Let's chat in English.</p></div>
     <svg viewBox="0 0 120 104" aria-hidden="true"><ellipse cx="60" cy="98" rx="50" ry="7" fill="#0005"/><use href="#hat"/></svg>
   </div>
   <form id="form" class="mid">
     <div class="box">
-      <div class="file" id="file" hidden><svg class="i"><use href="#i-file"/></svg><span id="filename"></span><button class="icon" id="unfile" type="button" aria-label="파일 빼기"><svg class="i"><use href="#i-x"/></svg></button></div>
-      <textarea id="text" rows="1" placeholder="영어로 메시지를 입력하세요" aria-label="메시지"></textarea>
+      <div class="file" id="file" hidden><svg class="i"><use href="#i-file"/></svg><span id="filename"></span><button class="icon" id="unfile" type="button" aria-label="Remove file"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <textarea id="text" rows="1" placeholder="Type a message" aria-label="Message"></textarea>
       <div class="tools">
-        <span class="model"><select id="model" aria-label="모델 선택"></select><svg class="i"><use href="#i-down"/></svg></span>
+        <span class="model"><select id="model" aria-label="Choose a model"></select><svg class="i"><use href="#i-down"/></svg></span>
         <span id="count" aria-live="off"></span>
         <span class="gap"></span>
-        <button class="act" data-do="file" type="button" aria-label=".txt 파일 올리기"><svg class="i"><use href="#i-file"/></svg><span class="wide">.txt 첨부</span></button>
-        <button class="act" data-do="name" type="button" aria-label="내 이름 바꾸기"><svg class="i"><use href="#i-user"/></svg><span class="wide" id="yourname"></span></button>
+        <button class="act" data-do="file" type="button" aria-label="Upload a .txt file"><svg class="i"><use href="#i-file"/></svg><span class="wide">Attach .txt</span></button>
+        <button class="act" data-do="name" type="button" aria-label="Change your name"><svg class="i"><use href="#i-user"/></svg><span class="wide" id="yourname"></span></button>
         <button id="send"><svg class="i"><use href="#i-up"/></svg><span class="wide"></span></button>
       </div>
     </div>
     <p id="hint" role="status"></p>
   </form>
-  <div class="mid only-home"><div id="start"><div><span>이렇게 말을 걸어 보세요</span><button id="more" type="button"><svg class="i"><use href="#i-swap"/></svg>다른 예시</button></div><div id="tips"></div></div><p id="setup" hidden>아직 학습된 모델이 없습니다. 터미널에서 <code>./ai train --hours 2</code> 로 학습하면 여기에 나타납니다.</p></div>
+  <div class="mid only-home"><div id="start"><div><span>Try saying</span><button id="more" type="button"><svg class="i"><use href="#i-swap"/></svg>More examples</button></div><div id="tips"></div></div><p id="setup" hidden>There is no trained model yet. Run <code>./ai train --hours 2</code> in the terminal to train one, and it will show up here.</p></div>
   <section class="view" id="usage" aria-labelledby="usage-title">
-    <h1 id="usage-title">사용량</h1>
+    <h1 id="usage-title">Usage</h1>
     <div class="now">
       <strong class="num" id="part"></strong>
       <span class="num" id="left"></span>
     </div>
-    <p>토큰은 AI가 글을 읽고 쓰는 단위입니다. 대화가 길수록 앞 내용을 다시 읽어서 더 많이 씁니다.</p>
-    <h2>지난 7일</h2>
-    <div class="key"><span><i></i>쓴 답변(출력)</span><span><i class="in"></i>읽은 대화(입력)</span></div>
+    <p>Tokens are the pieces that the AI reads and writes. Longer chats use more, because Quillhat reads the earlier messages again.</p>
+    <h2>Last 7 days</h2>
+    <div class="key"><span><i></i>Answers written (output)</span><span><i class="in"></i>Messages read (input)</span></div>
     <div id="days"></div>
-    <h2>모델별</h2>
-    <div class="scroll"><table><thead><tr><th>모델</th><th>답변</th><th>입력</th><th>출력</th><th>합계</th></tr></thead><tbody id="bymodel"></tbody></table></div>
-    <h2><label for="calc">토큰 계산기</label></h2>
-    <textarea id="calc" placeholder="영어 문장을 넣으면 Quillhat이 어떻게 나눠 읽는지 보여줍니다"></textarea>
+    <h2>By model</h2>
+    <div class="scroll"><table><thead><tr><th>Model</th><th>Answers</th><th>Input</th><th>Output</th><th>Total</th></tr></thead><tbody id="bymodel"></tbody></table></div>
+    <h2><label for="calc">Token calculator</label></h2>
+    <textarea id="calc" placeholder="Enter some English to see how Quillhat splits it up"></textarea>
     <div class="num" id="sum"></div>
     <div id="pieces"></div>
   </section>
   <section class="view" id="settings" aria-labelledby="settings-title">
-    <h1 id="settings-title">설정</h1>
-    <h2>화면</h2>
-    <div class="set"><div><b>언어</b><small>버튼과 안내 글에만 적용됩니다. 대화는 영어로만 할 수 있습니다.</small></div><div class="switch" data-set="lang"><button type="button" value="ko" lang="ko">한국어</button><button type="button" value="en" lang="en">English</button></div></div>
-    <div class="set"><div><b>테마</b><small>시스템을 고르면 맥의 화면 모드를 따라갑니다.</small></div><div class="switch" data-set="theme"><button type="button" value="system">시스템</button><button type="button" value="light">라이트</button><button type="button" value="dark">다크</button></div></div>
-    <div class="set"><div><b>대화 글자 크기</b></div><div class="switch" data-set="size"><button type="button" value="15">작게</button><button type="button" value="16">보통</button><button type="button" value="19">크게</button></div></div>
-    <h2>나</h2>
-    <div class="set"><label for="setname"><b>이름</b><small>Quillhat이 대화할 때 이 이름으로 부릅니다.</small></label><input id="setname" maxlength="30" autocomplete="off" placeholder="예: 정준"></div>
-    <h2>소리 내어 읽기</h2>
-    <div class="set"><label for="voice"><b>목소리</b><small>이 컴퓨터에 설치된 영어 목소리입니다.</small></label><span class="pick"><select id="voice"></select><svg class="i"><use href="#i-down"/></svg></span></div>
-    <div class="set"><div><b>빠르기</b></div><div class="switch" data-set="rate"><button type="button" value="0.75">느리게</button><button type="button" value="1">보통</button><button type="button" value="1.25">빠르게</button></div></div>
-    <div class="set"><div><b>들어 보기</b><small lang="en" id="sample">Hello! It's nice to talk to you.</small></div><div class="rate" id="try"></div></div>
-    <h2>대화 기록</h2>
-    <div class="set"><div><b>내려받기</b><small>모든 대화를 .txt 파일 하나로 저장합니다.</small></div><button class="plain" id="export" type="button">내려받기</button></div>
-    <div class="set"><div><b>모두 삭제</b><small id="setchats"></small></div><button class="plain red" id="clear" type="button">모두 삭제</button></div>
+    <h1 id="settings-title">Settings</h1>
+    <h2>Display</h2>
+    <div class="set"><div><b>Language</b><small>Changes the buttons and messages. Quillhat itself only chats in English.</small></div><div class="switch" data-set="lang"><button type="button" value="ko" lang="ko">한국어</button><button type="button" value="en" lang="en">English</button></div></div>
+    <div class="set"><div><b>Theme</b><small>System follows the appearance of your Mac.</small></div><div class="switch" data-set="theme"><button type="button" value="system">System</button><button type="button" value="light">Light</button><button type="button" value="dark">Dark</button></div></div>
+    <div class="set"><div><b>Chat text size</b></div><div class="switch" data-set="size"><button type="button" value="15">Small</button><button type="button" value="16">Normal</button><button type="button" value="19">Large</button></div></div>
+    <h2>You</h2>
+    <div class="set"><label for="setname"><b>Name</b><small>Quillhat calls you this in chats.</small></label><input id="setname" maxlength="30" autocomplete="off" placeholder="e.g. Alex"></div>
+    <h2>Read aloud</h2>
+    <div class="set"><label for="voice"><b>Voice</b><small>English voices installed on this computer.</small></label><span class="pick"><select id="voice"></select><svg class="i"><use href="#i-down"/></svg></span></div>
+    <div class="set"><div><b>Speed</b></div><div class="switch" data-set="rate"><button type="button" value="0.75">Slow</button><button type="button" value="1">Normal</button><button type="button" value="1.25">Fast</button></div></div>
+    <div class="set"><div><b>Listen</b><small lang="en" id="sample">Hello! It's nice to talk to you.</small></div><div class="rate" id="try"></div></div>
+    <h2>Chat history</h2>
+    <div class="set"><div><b>Download</b><small>Saves all chats in one .txt file.</small></div><button class="plain" id="export" type="button">Download</button></div>
+    <div class="set"><div><b>Delete all</b><small id="setchats"></small></div><button class="plain red" id="clear" type="button">Delete all</button></div>
   </section>
   <input id="input" type="file" accept=".txt,text/plain" hidden>
-  <div id="drop" hidden>.txt 파일을 여기에 놓으세요</div>
+  <div id="drop" hidden>Drop a .txt file here</div>
 </main>
 
 <dialog id="namebox">
   <form method="dialog" id="nameform">
-    <label for="name">내 이름</label>
-    <p>Quillhat이 대화할 때 이 이름으로 불러 줍니다.</p>
-    <input id="name" maxlength="30" autocomplete="off" placeholder="예: 정준">
-    <div><button class="plain" type="button" id="cancel">취소</button><button class="pill">저장</button></div>
+    <label for="name">Your name</label>
+    <p>Quillhat will call you this in chats.</p>
+    <input id="name" maxlength="30" autocomplete="off" placeholder="e.g. Alex">
+    <div><button class="plain" type="button" id="cancel">Cancel</button><button class="pill">Save</button></div>
   </form>
 </dialog>
 <dialog id="titlebox">
   <form method="dialog" id="titleform">
-    <label for="newtitle">채팅 이름 바꾸기</label>
+    <label for="newtitle">Rename chat</label>
     <p></p>
     <input id="newtitle" maxlength="60" autocomplete="off">
-    <div><button class="plain" type="button" id="notitle">취소</button><button class="pill">저장</button></div>
+    <div><button class="plain" type="button" id="notitle">Cancel</button><button class="pill">Save</button></div>
   </form>
 </dialog>
 <dialog id="delbox" aria-labelledby="deltitle">
   <form method="dialog">
-    <h2 id="deltitle">채팅을 삭제할까요?</h2>
+    <h2 id="deltitle">Delete this chat?</h2>
     <p id="delname"></p>
-    <div><button class="plain" value="no">취소</button><button class="pill red" value="yes">삭제</button></div>
+    <div><button class="plain" value="no">Cancel</button><button class="pill red" value="yes">Delete</button></div>
   </form>
 </dialog>
 <script>
@@ -439,12 +439,12 @@ th:first-child, td:first-child { text-align: left; }
   const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const MAX_FILE = 1024 * 1024, MAX_CHATS = 50;
 
-  // ---- Two languages. The words in the HTML are Korean; their English is in EN. Words made here use tr().
+  // ---- Two languages. The words in the HTML are English; EN has the Korean for each. Words made here use tr().
   const english = () => document.documentElement.lang === "en";
   const tr = (ko, en) => english() ? en : ko;
   const EN = {
     "메뉴": "Menu", "사이드바 닫기": "Close sidebar", "사이드바 열기": "Open sidebar", "새 채팅": "New chat", "지난 채팅": "Past chats",
-    "사용량": "Usage", "설정": "Settings", "Wizard v1.0 flash 소개": "About Wizard v1.0 flash", "이름 바꾸기": "Rename", "삭제": "Delete",
+    "사용량": "Usage", "설정": "Settings", "Quillhat 소개": "About Quillhat", "이름 바꾸기": "Rename", "삭제": "Delete",
     "영어로 대화할 수 있어요.": "Let's chat in English.", "파일 빼기": "Remove file", "영어로 메시지를 입력하세요": "Type a message", "메시지": "Message", "모델 선택": "Choose a model",
     ".txt 파일 올리기": "Upload a .txt file", ".txt 첨부": "Attach .txt", "내 이름 바꾸기": "Change your name", "보내기": "Send",
     "이렇게 말을 걸어 보세요": "Try saying", "다른 예시": "More examples",
@@ -456,7 +456,7 @@ th:first-child, td:first-child { text-align: left; }
     "화면": "Display", "언어": "Language", "버튼과 안내 글에만 적용됩니다. 대화는 영어로만 할 수 있습니다.": "Changes the buttons and messages. Quillhat itself only chats in English.",
     "테마": "Theme", "시스템을 고르면 맥의 화면 모드를 따라갑니다.": "System follows the appearance of your Mac.", "시스템": "System", "라이트": "Light", "다크": "Dark",
     "대화 글자 크기": "Chat text size", "작게": "Small", "보통": "Normal", "크게": "Large",
-    "나": "You", "이름": "Name", "Quillhat이 대화할 때 이 이름으로 부릅니다.": "Quillhat calls you this in chats.", "예: 정준": "e.g. Alex",
+    "나": "You", "이름": "Name", "Quillhat이 대화할 때 이 이름으로 부릅니다.": "Quillhat calls you this in chats.", "예: 지민": "e.g. Alex",
     "소리 내어 읽기": "Read aloud", "목소리": "Voice", "이 컴퓨터에 설치된 영어 목소리입니다.": "English voices installed on this computer.",
     "빠르기": "Speed", "느리게": "Slow", "빠르게": "Fast", "들어 보기": "Listen",
     "대화 기록": "Chat history", "내려받기": "Download", "모든 대화를 .txt 파일 하나로 저장합니다.": "Saves all chats in one .txt file.", "모두 삭제": "Delete all",
@@ -464,10 +464,11 @@ th:first-child, td:first-child { text-align: left; }
     "내 이름": "Your name", "Quillhat이 대화할 때 이 이름으로 불러 줍니다.": "Quillhat will call you this in chats.", "취소": "Cancel", "저장": "Save", "채팅 이름 바꾸기": "Rename chat",
     "채팅을 삭제할까요?": "Delete this chat?",
   };
-  // Every Korean word of the HTML, with its place: [text node or element, attribute, Korean, English].
+  // Every word of the HTML that has a Korean one, with its place: [text node or element, attribute, Korean, English].
   const WORDS = [];
   {
-    const add = (node, attr, ko, own) => { const en = own || EN[ko.trim()]; if (en) WORDS.push([node, attr, ko, ko.replace(ko.trim(), en)]); };
+    const KO = Object.fromEntries(Object.entries(EN).map(([ko, en]) => [en.trim(), [ko, en]]));
+    const add = (node, attr, text) => { const [ko, en] = KO[text.trim()] || []; if (ko) WORDS.push([node, attr, text.replace(text.includes(en) ? en : en.trim(), ko), text]); };
     const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) add(texts.currentNode, "", texts.currentNode.data, texts.currentNode.parentElement.dataset.en);
     for (const attr of ["aria-label", "placeholder"]) document.querySelectorAll(`[${attr}]`).forEach(e => add(e, attr, e.getAttribute(attr)));

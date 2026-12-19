@@ -352,7 +352,7 @@ pub fn interactive(
                 continue;
             }
             text if is_foreign(text) && names::stated(text).is_none() => {
-                println!("(This AI only understands English. 영어로 입력해 주세요.)\n");
+                println!("(This AI only understands English.)\n");
                 continue;
             }
             text => session.say(text),

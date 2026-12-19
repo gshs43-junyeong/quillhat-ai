@@ -1,14 +1,14 @@
 # Quillhat
 
-Quillhat is a small English chat app that runs on your own Mac. Its AI model, **Wizard v1.0 flash** (17.3 million parameters), was trained from scratch on one MacBook, in Rust. The interface is available in English and Korean.
+Quillhat is a small English chat AI that runs on your own Mac. Its model, **Wizard v1.0 flash** (17.3 million parameters), is not built on another model. It started out knowing nothing and was trained on one MacBook for 6 hours and 12 minutes, in Rust.
 
-**Quillhat**은 내 맥에서 돌아가는 작은 영어 채팅 AI입니다. 모델 **Wizard v1.0 flash**(파라미터 1,730만 개)는 다른 모델을 가져오지 않고, 아무것도 모르는 상태에서 맥북 한 대로 6시간 12분 동안 학습시켰습니다.
+**[See the intro site](https://quillhat-ai.pages.dev)**
 
-![Quillhat의 대화 화면](docs/chat.png)
+![The Quillhat chat, answering a question about an uploaded file and the meaning of an English word](docs/chat.png)
 
-## 시작하기
+## Getting started
 
-Apple Silicon 맥과 [Rust](https://rustup.rs)가 필요합니다. M2 맥북(메모리 8GB)에서 만들고 확인했습니다.
+You need a Mac with Apple silicon and [Rust](https://rustup.rs). Quillhat was built and tested on an M2 MacBook with 8 GB of memory.
 
 ```bash
 git clone https://github.com/gshs43-junyeong/quillhat-ai.git
@@ -16,61 +16,59 @@ cd quillhat-ai
 ./ai serve
 ```
 
-처음에는 프로그램을 만드느라 몇 분 걸립니다. 다 되면 브라우저에서 대화 화면이 열립니다. 다음부터는 파인더에서 `Quillhat.command`를 더블클릭해도 됩니다.
+The first start takes a few minutes, because the program has to be built. The chat then opens in your browser. From then on, you can also double-click `Quillhat.command` in Finder.
 
-- 화면은 이 맥에서만 열리고, 대화는 맥 밖으로 나가지 않습니다.
-- `index.html`을 직접 더블클릭하면 AI와 연결되지 않습니다.
-- 끄려면 터미널 창을 닫거나 `Ctrl+C`를 누릅니다.
+- The page only opens on this Mac, and your chats never leave it.
+- Opening `index.html` by itself does not work, because it is not connected to the AI.
+- To stop, close the terminal window or press `Ctrl+C`.
 
-## 할 수 있는 일
+## What it can do
 
-- 일상 대화와 짧은 글짓기
-- 영어 `.txt` 파일을 올리고 내용 물어보기
-- 사칙연산, 제곱근, 거듭제곱 계산과 영어 단어 뜻
-- 질문 고치기, 답변 다시 받기, 소리 내어 읽기, 대화 내려받기
-- 한국어와 영어 화면, 라이트와 다크 테마
+- Everyday chat and short, simple writing
+- Questions about an English `.txt` file that you upload
+- Arithmetic, square roots, powers and the meanings of English words
+- Edit a question, get a new answer, listen to answers, download your chats
+- Interface in English and Korean (Settings → Language), light and dark theme
 
-화면 없이 터미널에서 대화하려면 `./ai chat`을 실행합니다.
+To chat in the terminal instead, run `./ai chat`.
 
-## 소개 사이트
+## Good to know
 
-대화 화면 왼쪽 아래의 내 이름을 누르고 **Wizard v1.0 flash 소개**를 고르면 열립니다. 실제 대화 예시, 학습 과정, 시험 결과, 자주 하는 실수를 볼 수 있습니다.
+- The model is very small and often gets things wrong. Use it for fun, not for anything important.
+- It only understands English, knows few facts and forgets the start of a long chat.
+- Calculations, word meanings and finding sentences in a file are done by the program, not by the model.
+- Asked for its name, it gives the name of the model, Wizard.
+- Your ratings are only saved on your Mac, in `data/feedback.jsonl`.
 
-![소개 사이트의 첫 화면. 모델의 실제 파라미터 값으로 그린 마법사 모자가 있습니다.](docs/intro.png)
+## The model
 
-## 알아둘 점
-
-- 아주 작은 모델이라 엉뚱한 답을 자주 합니다. 재미로 쓰고, 중요한 일은 맡기지 마세요.
-- 영어만 이해합니다. 사실은 거의 모르고, 긴 대화의 앞부분은 잊습니다.
-- 계산, 영어 단어 뜻, 파일에서 문장 찾기는 모델이 아니라 프로그램이 합니다.
-- 이름을 물으면 모델 이름인 Wizard라고 답합니다.
-- 좋아요와 싫어요는 이 맥의 `data/feedback.jsonl`에만 저장됩니다.
-
-## 사양
+[![The intro of the model, with a wizard hat drawn from its real parameter values](docs/model.png)](https://quillhat-ai.pages.dev/#model)
 
 | | |
 |---|---|
-| 구조 | 트랜스포머 8층, 폭 384, 어텐션 헤드 6개 |
-| 파라미터 | 17,301,504개 (69MB) |
-| 아는 글자 조각 | 8,192개 |
-| 한 번에 읽는 길이 | 512조각 |
-| 학습에 쓴 글 | 약 3,990만 조각 |
-| 학습 시간 | 학습 4시간 50분, 강화 학습 1시간 22분 |
+| Design | Transformer, 8 layers, width 384, 6 attention heads |
+| Parameters | 17,301,504 (69 MB) |
+| Word pieces it knows | 8,192 |
+| Reads at once | 512 pieces |
+| Training text | About 39.9 million pieces |
+| Training time | Training 4 h 50 min, reinforcement learning 1 h 22 min |
 
-## 라이선스
+Its [page on the intro site](https://quillhat-ai.pages.dev/#model) shows real answers, every training step, exam results and typical mistakes.
 
-| 대상 | 라이선스 | 상업적 이용 | 수정과 재배포 | 지켜야 할 것 |
+## License
+
+| Part | License | Commercial use | Change and share | What you must do |
 |---|---|---|---|---|
-| 코드, 대화 화면, 소개 사이트, 문서 | [MIT](LICENSE) | 가능 | 가능 | 저작권 표시와 라이선스 문구를 함께 넣기 |
-| 모델 (`models`) | [MIT](LICENSE) | 가능 (아래 참고) | 가능 | 저작권 표시와 라이선스 문구를 함께 넣기 |
-| 영어 사전 (`data/dictionary.txt`) | CC BY 4.0, WordNet 라이선스 | 가능 | 가능 | 출처와 바꾼 내용을 밝히고 [`data/dictionary-license.txt`](data/dictionary-license.txt)를 함께 넣기 |
-| 학습 데이터 | 이 저장소에 없음 | – | – | 원래 출처의 라이선스를 따르기 |
+| Code, chat page, intro site, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the license text |
+| Model (`models`) | [MIT](LICENSE) | Yes, see below | Yes | Keep the copyright notice and the license text |
+| Dictionary (`data/dictionary.txt`) | CC BY 4.0 and the WordNet license | Yes | Yes | Name the sources, say what you changed, and keep [`data/dictionary-license.txt`](data/dictionary-license.txt) |
+| Training data | Not in this repository | – | – | Follow the license of each source |
 
-- **보증이 없습니다.** 모델의 답이나 코드를 써서 생긴 문제를 책임지지 않습니다.
-- **모델을 상업적으로 쓰기 전에 확인하세요.** 학습한 글의 많은 부분은 GPT, Llama 같은 다른 AI가 쓴 공개 데이터입니다. 여기에는 데이터를 공개한 곳이 밝힌 라이선스를 적었고, 그 AI들의 이용 약관에 다른 조건이 있는지는 확인하지 않았습니다.
+- **No warranty.** Nobody is liable for problems caused by the code or by the model's answers.
+- **Check before using the model commercially.** Much of its training text is public data written by other AI models, such as GPT and Llama. The licenses listed are the ones stated by the publishers of the data. Whether the terms of those AI models add further conditions has not been checked.
 
-데이터별 출처와 바꾼 내용은 [NOTICE.md](NOTICE.md)에 있습니다.
+[NOTICE.md](NOTICE.md) lists every source and what was changed.
 
-## Claude 활용
+## Made with Claude
 
-코드, 대화 화면, 소개 사이트, 문서, 예시 대화는 Anthropic의 AI인 [Claude](https://claude.com)를 활용해 만들었습니다. 무엇을 만들지는 사람이 정했고, 모델을 써 보고 평가하는 일은 함께 했습니다. 대화할 때 나오는 답에는 Claude가 참여하지 않습니다.
+The code, the chat page, the intro site, the documents and the example chats were made with [Claude](https://claude.com), an AI by Anthropic. A person decided what to build, and both tried out and rated the model. Claude takes no part when you chat.

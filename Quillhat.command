@@ -6,7 +6,7 @@ print -n '\e]0;Quillhat\a'
 
 fail() {
   print "\n$1"
-  [[ -t 0 ]] && read -sk '?아무 키나 누르면 끝납니다.' && print
+  [[ -t 0 ]] && read -sk '?Press any key to close.' && print
   exit 1
 }
 # Only a Quillhat server answers this with its list of models.
@@ -14,28 +14,28 @@ wizard_on() { curl -s -m 2 "http://localhost:$1/api/models" | grep -q '^\[.*\]$'
 busy() { nc -z 127.0.0.1 $1 2>/dev/null }
 
 models=(models/*/model.safetensors(N:h:t))
-(( $#models )) || fail "아직 학습된 모델이 없습니다. 먼저 학습하세요:  ./ai train --hours 2"
+(( $#models )) || fail "There is no trained model yet. Train one first:  ./ai train --hours 2"
 
 port=
 first=${WIZARD_PORT:-8080}
 for p in {$first..$((first + 9))}; do
   if wizard_on $p; then
-    print "Quillhat이 이미 켜져 있어서 화면만 엽니다."
+    print "Quillhat is already running. Opening the page."
     open "http://localhost:$p/index.html"
     exit 0
   fi
   [[ -z $port ]] && ! busy $p && port=$p
 done
-[[ -n $port ]] || fail "쓸 수 있는 포트가 없습니다 ($first~$((first + 9)))."
+[[ -n $port ]] || fail "No free port between $first and $((first + 9))."
 
-print "Quillhat을 켜는 중입니다.  모델: ${(j:, :)models}"
-print "끝내려면 이 창을 닫거나 Ctrl+C를 누르세요.\n"
+print "Starting Quillhat.  Model: ${(j:, :)models}"
+print "To stop, close this window or press Ctrl+C.\n"
 if (( $+commands[cargo] )); then
   ./ai serve --port $port
 elif [[ -x target/release/chat-ai ]]; then
   ./target/release/chat-ai serve --port $port
 else
-  fail "Rust가 없어서 프로그램을 만들 수 없습니다. https://rustup.rs 에서 설치하세요."
+  fail "Rust is needed to build the program. Install it from https://rustup.rs"
 fi
 code=$?
-(( code == 0 || code > 128 )) || fail "Quillhat이 멈췄습니다. 위의 내용을 확인하세요."
+(( code == 0 || code > 128 )) || fail "Quillhat stopped. See the messages above."

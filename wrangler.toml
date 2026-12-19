@@ -1,0 +1,4 @@
+# Cloudflare Pages: only the intro site is published at https://quillhat-ai.pages.dev
+name = "quillhat-ai"
+compatibility_date = "2026-06-01"
+pages_build_output_dir = "site"

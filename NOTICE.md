@@ -1,19 +1,19 @@
-# Licences and sources
+# Licenses and sources
 
-This page says what you may do with each part of this repository. It is a summary: the licence texts themselves are what counts.
+This page says what you may do with each part of this repository. It is a summary: the license texts themselves are what counts.
 
 ## What is covered
 
-| Part | Licence | Use, also commercial | Change and share | What you must do |
+| Part | License | Use, also commercial | Change and share | What you must do |
 |---|---|---|---|---|
-| Code (`src`, `ai`, `Quillhat.command`, `Cargo.*`), `index.html`, `intro.html`, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the licence text |
-| Model (`models/wizard-v1.0-flash`) | [MIT](LICENSE) | Yes, see the note below | Yes | Keep the copyright notice and the licence text |
-| Dictionary (`data/dictionary.txt`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the WordNet licence | Yes | Yes | Name both sources, say what you changed, and keep [`data/dictionary-license.txt`](data/dictionary-license.txt). Do not use the name of Princeton in advertising |
-| Training data | Not in this repository | – | – | Get it from its source, under the licence given there |
+| Code (`src`, `ai`, `Quillhat.command`, `Cargo.*`), `index.html`, `intro.html`, `site`, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the license text |
+| Model (`models/wizard-v1.0-flash`) | [MIT](LICENSE) | Yes, see the note below | Yes | Keep the copyright notice and the license text |
+| Dictionary (`data/dictionary.txt`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the WordNet license | Yes | Yes | Name both sources, say what you changed, and keep [`data/dictionary-license.txt`](data/dictionary-license.txt). Do not use the name of Princeton in advertising |
+| Training data | Not in this repository | – | – | Get it from its source, under the license given there |
 
 Everything comes **as is, without any warranty**. The model makes many mistakes. Do not rely on its answers.
 
-**Before commercial use of the model:** much of its training text was written by other AI models (see the table below). The licences listed are the ones that the publishers of the datasets state. Nobody has checked for you whether the terms of those AI models add further conditions.
+**Before commercial use of the model:** much of its training text was written by other AI models (see the table below). The licenses listed are the ones that the publishers of the datasets state. Nobody has checked for you whether the terms of those AI models add further conditions.
 
 ## Dictionary
 
@@ -21,7 +21,7 @@ A shortened version of [Open English WordNet 2026](https://en-word.net), © the 
 
 ## Training data of Wizard v1.0 flash
 
-| Dataset | Stated licence | Who wrote the text | What was used and changed |
+| Dataset | Stated license | Who wrote the text | What was used and changed |
 |---|---|---|---|
 | [SODA](https://huggingface.co/datasets/allenai/soda), Allen Institute for AI | CC BY 4.0 | InstructGPT | Validation file only. Names were replaced, and questions about files were made from its stories |
 | [Synthetic-Persona-Chat](https://huggingface.co/datasets/google/Synthetic-Persona-Chat), Google | CC BY 4.0 | An AI model | Names were replaced |
