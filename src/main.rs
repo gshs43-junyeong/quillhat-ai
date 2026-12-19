@@ -11,6 +11,7 @@ mod gpu;
 mod model;
 mod names;
 mod reinforce;
+mod serve;
 mod tokenizer;
 mod train;
 mod write;
@@ -87,7 +88,7 @@ enum Command {
         #[arg(long, default_value_t = 10.0, value_parser = positive)]
         save_minutes: f64,
     },
-    /// Step 3: improve a trained model with rewards and example answers
+    /// Step 3: improve a trained model with rewards and with your ratings from the chat page
     Reinforce {
         /// Name of the model
         #[arg(long, default_value = DEFAULT_NAME)]
@@ -102,6 +103,14 @@ enum Command {
         /// Half of the lessons are of this kind, see data/lessons.jsonl
         #[arg(long, value_name = "KIND")]
         focus: Option<String>,
+    },
+    /// Step 4: open the chat page (index.html) in the browser
+    Serve {
+        #[arg(long, default_value_t = 8080)]
+        port: u16,
+        /// Do not open the browser
+        #[arg(long)]
+        no_open: bool,
     },
     /// Talk to a trained model in the terminal
     Chat {
@@ -140,7 +149,7 @@ fn positive(s: &str) -> Result<f64, String> {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let device = || Device::new_metal(0).context("this program needs a Mac with Apple silicon");
-    if matches!(cli.command, Command::Reinforce { .. } | Command::Chat { .. }) {
+    if matches!(cli.command, Command::Reinforce { .. } | Command::Serve { .. } | Command::Chat { .. }) {
         dictionary::load(&cli.data);
     }
     match cli.command {
@@ -180,6 +189,9 @@ fn main() -> Result<()> {
                 focus,
             };
             reinforce::reinforce(&options, &device()?)
+        }
+        Command::Serve { port, no_open } => {
+            serve::serve(PathBuf::from("index.html"), cli.models, &cli.data, port, !no_open, device()?)
         }
         Command::Chat { name, user, temperature, top_p, seed } => {
             let dev = device()?;

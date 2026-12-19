@@ -347,7 +347,7 @@ pub fn train(o: &Options, dev: &Device) -> Result<()> {
     save_all(&o.out, &model, &opt, &state)?;
     report(&model, &tok, &test, batch, dev)?;
     if state.progress() >= 1.0 {
-        println!("Training finished. Next: ./ai reinforce --name {name}   or talk to it: ./ai chat --name {name}");
+        println!("Training finished. Next: ./ai reinforce --name {name}   or talk to it: ./ai serve");
     } else {
         println!("Saved. Continue later: ./ai train --resume --name {name}");
         std::process::exit(130); // So that `./ai train && ...` does not go on.

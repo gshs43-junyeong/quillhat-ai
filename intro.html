@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wizard v1.0 flash</title>
+<title>Wizard v1.0 flash · Quillhat</title>
 <meta name="description" content="맥북 한 대로 처음부터 만든 1,730만 파라미터 영어 대화 AI, Wizard v1.0 flash를 소개합니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -12 136 128'%3E%3Cellipse cx='60' cy='88' rx='58' ry='15' fill='%2362c3b0'/%3E%3Cpath d='M27 84C38 64 43 42 51 26 57 13 69 5 85 8c9 1.500 15 7 16 15-8-4-16-4-21 1-1 14 5 42 13 60-17 9-49 9-66 0z' fill='%233d9484'/%3E%3Cpath d='M31 72c16 9 42 9 58 0l4 13c-17 9.500-49 9.500-66 0z' fill='%23e9b94f'/%3E%3C/svg%3E">
 <script>
-// Light or dark, like the system.
+// The same theme as the chat page.
 {
   const dark = matchMedia("(prefers-color-scheme: dark)");
   window.setTheme = () => {
-    let want = "system";
+    let want = "dark";
     try { want = JSON.parse(localStorage.getItem("wizard.theme")) || want; } catch {}
     document.documentElement.dataset.theme = want === "system" ? (dark.matches ? "dark" : "light") : want;
   };
   setTheme();
   dark.addEventListener("change", setTheme);
   addEventListener("storage", setTheme);
-  // Korean or English.
+  // Korean or English, also the same as the chat page.
   window.savedLang = () => { try { return JSON.parse(localStorage.getItem("wizard.lang")) === "en" ? "en" : "ko"; } catch { return "ko"; } };
   document.documentElement.lang = savedLang();
 }
@@ -185,16 +185,16 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
 
 <header class="band hero">
   <nav>
-    <strong><svg aria-hidden="true"><use href="#hat"/></svg>Wizard v1.0 flash</strong>
+    <strong><svg aria-hidden="true"><use href="#hat"/></svg>Quillhat</strong>
     <a href="#talk">대화</a><a href="#day">만든 과정</a><a href="#exam">시험</a><a href="#odd">한계</a><a href="#facts">사양</a>
-    <a class="keep" href="https://github.com/gshs43-junyeong/wizard-ai">GitHub</a>
+    <a class="keep" data-chat href="index.html">채팅 열기</a>
     <button type="button" id="lang"></button>
   </nav>
   <div class="first">
     <div>
       <h1><span>Wizard</span> <span>v1.0 flash</span></h1>
-      <p>영어로 대화하는 작은 AI 모델입니다. 다른 모델을 가져오지 않고, 아무것도 모르는 상태에서 맥북 한 대로 직접 가르쳤습니다.</p>
-      <a class="go" href="https://github.com/gshs43-junyeong/wizard-ai">GitHub에서 받기</a>
+      <p>영어 채팅 Quillhat에서 대화하는 작은 AI 모델입니다. 다른 모델을 가져오지 않고, 아무것도 모르는 상태에서 맥북 한 대로 직접 가르쳤습니다.</p>
+      <a class="go" data-chat href="index.html">대화해 보기</a>
     </div>
     <figure>
       <canvas id="brain" role="img" aria-label="Wizard v1.0 flash의 실제 파라미터 값으로 그린 마법사 모자"></canvas>
@@ -269,8 +269,8 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
 </main>
 
 <footer class="band end">
-  <div><h2>말을 걸어 보세요</h2><p>Apple Silicon 맥에 받아 터미널에서 <code>./ai chat</code>을 실행하면 대화할 수 있습니다. 대화는 맥 밖으로 나가지 않습니다.</p></div>
-  <a class="go" href="https://github.com/gshs43-junyeong/wizard-ai">GitHub에서 받기</a>
+  <div><h2>말을 걸어 보세요</h2><p>채팅이 열리지 않으면 <code>Quillhat.command</code>를 더블클릭해 AI를 먼저 켜 주세요. 대화는 이 맥 밖으로 나가지 않습니다.</p></div>
+  <a class="go" data-chat href="index.html">대화해 보기</a>
 </footer>
 
 <script>
@@ -281,8 +281,8 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
   const english = () => document.documentElement.lang === "en";
   const tr = (ko, en) => english() ? en : ko;
   const EN = {
-    "대화": "Answers", "만든 과정": "Training", "시험": "Exam", "한계": "Limits", "사양": "Specs", "GitHub에서 받기": "Get it on GitHub",
-    "영어로 대화하는 작은 AI 모델입니다. 다른 모델을 가져오지 않고, 아무것도 모르는 상태에서 맥북 한 대로 직접 가르쳤습니다.": "A small AI model that chats in English. It is not built on another model: it started out knowing nothing and was trained on one MacBook.",
+    "대화": "Answers", "만든 과정": "Training", "시험": "Exam", "한계": "Limits", "사양": "Specs", "채팅 열기": "Open chat", "대화해 보기": "Try it",
+    "영어 채팅 Quillhat에서 대화하는 작은 AI 모델입니다. 다른 모델을 가져오지 않고, 아무것도 모르는 상태에서 맥북 한 대로 직접 가르쳤습니다.": "The small AI model you talk to in Quillhat. It is not built on another model: it started out knowing nothing and was trained on one MacBook.",
     "Wizard v1.0 flash의 실제 파라미터 값으로 그린 마법사 모자": "A wizard hat drawn from real parameter values of Wizard v1.0 flash",
     "이렇게 대답합니다": "How it answers",
     "질문은 골랐지만 답은 고르지 않았습니다. 같은 질문을 여러 번 하고, 나온 답을 이상한 것까지 그대로 옮겼습니다.": "We picked the questions, but not the answers. Each question was asked several times, and every answer is here, even the strange ones.",
@@ -312,7 +312,7 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
     "코드와 이 사이트, 기본 대화와 강화 학습용 예시는 Anthropic의 AI인 Claude를 활용해 만들었습니다. 무엇을 만들지는 사람이 정했고, 모델을 써 보고 평가하는 일은 함께 했습니다.": "The code, this site, the basic chats and the examples for reinforcement learning were made with Claude, an AI by Anthropic. A person decided what to build, and both tried out and rated the model.",
     "대화에는 Claude가 참여하지 않습니다. 답은 이 모델과 위에 적은 프로그램이 만듭니다.": "Claude takes no part in the chats. The answers come from this model and from the program described above.",
     "말을 걸어 보세요": "Say hello",
-    "Apple Silicon 맥에 받아 터미널에서": "Download it to a Mac with Apple silicon and run", "을 실행하면 대화할 수 있습니다. 대화는 맥 밖으로 나가지 않습니다.": " in the terminal to chat. Your chats never leave the Mac.",
+    "채팅이 열리지 않으면": "If the chat doesn't open, double-click", "를 더블클릭해 AI를 먼저 켜 주세요. 대화는 이 맥 밖으로 나가지 않습니다.": " to start the AI first. Your chats never leave this Mac.",
   };
   // Every Korean word of the HTML, with its place: [text node or element, attribute, Korean, English].
   const WORDS = [];
@@ -323,6 +323,8 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
     document.querySelectorAll("[aria-label]").forEach(e => add(e, "aria-label", e.getAttribute("aria-label")));
   }
   const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+  // Opened as a file, the chat is at the address of the running server.
+  if (location.protocol === "file:") document.querySelectorAll("[data-chat]").forEach(a => a.href = "http://localhost:8080/index.html");
 
   // ---- The hat. 168 x 146 real weights of the model, times 10,000.
   const W = 168, H = 146, TOTAL = 17301504;

@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quillhat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -12 136 128'%3E%3Cellipse cx='60' cy='88' rx='58' ry='15' fill='%2362c3b0'/%3E%3Cpath d='M27 84C38 64 43 42 51 26 57 13 69 5 85 8c9 1.500 15 7 16 15-8-4-16-4-21 1-1 14 5 42 13 60-17 9-49 9-66 0z' fill='%233d9484'/%3E%3Cpath d='M31 72c16 9 42 9 58 0l4 13c-17 9.500-49 9.500-66 0z' fill='%23e9b94f'/%3E%3C/svg%3E">
+<script>
+// Before the first paint, so that the page does not flash in the other theme.
+{
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  window.setTheme = () => {
+    let want = "dark";
+    try { want = JSON.parse(localStorage.getItem("wizard.theme")) || want; } catch {}
+    document.documentElement.dataset.theme = want === "system" ? (dark.matches ? "dark" : "light") : want;
+  };
+  setTheme();
+  dark.addEventListener("change", setTheme);
+  addEventListener("storage", setTheme); // Changed in another tab.
+  // Korean or English. The page reads the language from <html lang>.
+  window.savedLang = () => { try { return JSON.parse(localStorage.getItem("wizard.lang")) === "en" ? "en" : "ko"; } catch { return "ko"; } };
+  document.documentElement.lang = savedLang();
+}
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #171a1a; --side: #111414; --box: #212525; --raise: #2a2f2f; --line: #303636;
+  --ink: #eceeed; --soft: #9ba3a1; --accent: #62c3b0; --accent-up: #7ad3c1; --on-accent: #0a211d; --bad: #f2988c;
+  --tile: #1d2121; --edge: #59625f; --thumb: #3b4242; --deep: #35675d; --warn: #e9b94f; --drop: #171a1af2;
+  --on-bad: #35100b; --bad-up: #f7aca2; --piece1: #28433e; --piece2: #46401f; --piece3: #35374a;
+  --r1: 8px; --r2: 12px; --r3: 18px;
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #fff; --side: #f1f5f3; --box: #f4f7f5; --raise: #e3eae6; --line: #d3dcd7;
+  --ink: #17211e; --soft: #596662; --accent: #17796a; --accent-up: #126457; --on-accent: #fff; --bad: #b23427;
+  --tile: #f4f7f5; --edge: #8b9994; --thumb: #bcc8c3; --deep: #8cc9bd; --warn: #cf9420; --drop: #fffffff2;
+  --on-bad: #fff; --bad-up: #96291e; --piece1: #cdebe4; --piece2: #f6e6b8; --piece3: #dfe0f5;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0; display: flex; background: var(--bg); color: var(--ink);
+  font: 15px/1.6 -apple-system, "Apple SD Gothic Neo", Pretendard, system-ui, sans-serif;
+  word-break: keep-all; -webkit-font-smoothing: antialiased; scrollbar-color: var(--thumb) transparent;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; padding: 0; transition: background-color .12s, color .12s; }
+svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* The cursor already shows where the typing goes. */
+textarea:focus-visible, dialog input:focus-visible { outline: 0; }
+[hidden] { display: none !important; }
+
+/* Sidebar */
+aside { width: 260px; flex: none; display: flex; flex-direction: column; padding: 10px; background: var(--side); }
+:root[data-theme=light] aside { --box: #fff; } /* Buttons stand out from the grey. */
+body.closed aside { display: none; }
+.top { display: flex; align-items: center; justify-content: space-between; height: 40px; margin-bottom: 14px; padding-left: 8px; }
+.top strong { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+.top .hat { width: 27px; height: 24px; }
+.icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r1); flex: none; color: var(--soft); }
+.icon:hover { background: var(--raise); color: var(--ink); }
+.row { width: 100%; min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--r1); text-align: left; }
+.row:hover { background: var(--box); }
+.row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#new { background: var(--box); font-weight: 500; }
+#new:hover { background: var(--raise); }
+#new svg { color: var(--soft); }
+#chats { flex: 1; overflow-y: auto; margin: 6px 0 0; padding: 0; list-style: none; }
+#chats li { display: flex; border-radius: var(--r1); }
+#chats li:hover { background: var(--box); }
+#chats li.on { background: var(--raise); }
+#chats .row:hover { background: none; }
+#chats .icon { opacity: 0; width: 36px; }
+#chats .icon:hover { background: none; color: var(--ink); }
+#chats .icon svg { width: 18px; }
+#chats li:hover .icon, #chats .icon:focus-visible { opacity: 1; }
+#chats .day, #chats .none { padding: 16px 10px 4px; color: var(--soft); font-size: 13px; }
+#chats .day:hover, #chats .none:hover { background: none; }
+#me { margin-top: 8px; min-height: 48px; padding: 0 8px; }
+.face { width: 30px; height: 30px; flex: none !important; display: grid; place-items: center; border-radius: 50%; background: var(--raise); font-size: 13px; font-weight: 600; }
+
+/* Main column */
+main { flex: 1; display: flex; flex-direction: column; position: relative; height: 100%; }
+header { display: flex; align-items: center; gap: 6px; height: 60px; padding: 0 12px; flex: none; }
+header h2 { flex: 1; margin: 0; padding-left: 6px; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#log { flex: 1; overflow-y: auto; padding: 16px max(20px, calc(50% - 360px)) 32px; }
+.mid { width: min(744px, 100% - 32px); margin: 0 auto; flex: none; }
+body.home #log { display: none; }
+body.home main::after { content: ""; flex: 1.3; }
+body.home main .space { flex: 1; }
+body:not(.home) .only-home { display: none !important; }
+
+/* The hat sits on the edge of the message box. */
+#hello { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 0 22px 0 4px; pointer-events: none; }
+#hello div { padding-bottom: 24px; }
+#hello h1 { margin: 0; font-size: clamp(26px, 4.2vw, 36px); line-height: 1.2; font-weight: 700; letter-spacing: -.025em; }
+#hello p { margin: 8px 0 0; font-size: 16px; color: var(--soft); }
+#hello svg { width: clamp(92px, 15vw, 136px); aspect-ratio: 120 / 104; flex: none; margin-bottom: -9px; overflow: visible; }
+
+.box { border: 1px solid var(--line); border-radius: var(--r3); padding: 16px 8px 8px; background: var(--box); box-shadow: 0 10px 30px #0000002e; cursor: text; }
+textarea { display: block; width: 100%; min-height: 26px; max-height: 200px; padding: 0 12px; border: 0; resize: none; background: none; font-size: 16px; line-height: 1.6; caret-color: var(--accent); }
+body.home textarea { min-height: 56px; }
+textarea::placeholder { color: var(--soft); }
+.tools { display: flex; align-items: center; gap: 2px; margin-top: 10px; cursor: default; }
+.tools .act { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 11px; border-radius: 10px; color: var(--soft); font-size: 14px; }
+.tools .act:hover { color: var(--ink); background: var(--raise); }
+.tools .act span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools .act small { padding: 1px 7px; border-radius: 6px; background: var(--raise); font-size: 12px; }
+.tools .gap { flex: 1; }
+.model { position: relative; display: flex; align-items: center; border-radius: 10px; font-size: 14px; }
+.model:hover { background: var(--raise); }
+select { appearance: none; field-sizing: content; max-width: 54vw; height: 40px; padding: 0 30px 0 12px; border: 0; border-radius: 10px; background: none; text-overflow: ellipsis; cursor: pointer; }
+select option { background: var(--box); }
+.model svg { position: absolute; right: 9px; width: 15px; pointer-events: none; color: var(--soft); }
+#send { height: 40px; margin-left: 6px; padding: 0 15px 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 11px; flex: none; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 600; }
+#send svg { width: 18px; stroke-width: 2; }
+#send:hover { background: var(--accent-up); }
+#send:disabled { background: var(--raise); color: var(--soft); cursor: default; }
+.file { display: flex; align-items: center; gap: 9px; width: fit-content; max-width: calc(100% - 16px); margin: -4px 8px 12px; padding: 3px 3px 3px 12px; border-radius: 10px; background: var(--raise); font-size: 14px; cursor: default; }
+.file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file svg { width: 18px; color: var(--soft); }
+.file .icon { width: 34px; height: 34px; }
+#hint { min-height: 21px; margin: 10px 8px 14px; font-size: 13px; text-align: center; color: var(--soft); }
+#hint.bad { color: var(--bad); }
+
+#start { margin-top: 14px; }
+#start > div:first-child { display: flex; align-items: center; justify-content: space-between; padding-left: 4px; font-size: 14px; color: var(--soft); }
+#more { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border-radius: var(--r1); }
+#more svg { width: 16px; }
+#more:hover { color: var(--ink); background: var(--box); }
+#tips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+#tips button { padding: 11px 16px 12px; border-radius: var(--r2); background: var(--tile); text-align: left; }
+#tips button:hover { background: var(--raise); }
+#tips small { display: block; font-size: 13px; color: var(--soft); }
+#setup { margin: 14px 4px 0; text-align: center; color: var(--soft); }
+code { padding: 2px 7px; border-radius: 6px; background: var(--raise); color: var(--ink); font: 14px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+
+/* Messages */
+.msg { width: fit-content; max-width: 100%; margin: 0 0 28px; font-size: var(--read, 16px); line-height: 1.65; }
+.msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.user { max-width: 78%; margin-left: auto; padding: 9px 16px; border-radius: var(--r3); background: var(--raise); }
+.msg.user { position: relative; }
+.msg.user .edit { position: absolute; right: calc(100% + 4px); top: 4px; width: 36px; height: 36px; opacity: 0; }
+.msg.user .edit svg { width: 17px; }
+.msg.user:hover .edit, .msg.user .edit:focus-visible { opacity: 1; }
+/* Keeps the pencil there while the mouse moves to it. */
+.msg.user::before { content: ""; position: absolute; right: 100%; inset-block: 0; width: 44px; }
+.msg.user.editing { width: 78%; padding: 12px 8px 8px; border-radius: var(--r2); }
+.msg.user form small { display: block; padding: 6px 12px 0; font-size: 13px; color: var(--soft); }
+.msg.user form div { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; font-size: 14px; }
+.msg.user form .plain:hover { background: var(--line); }
+/* Only the last answer can be made again: the ones before it have answers that follow them. */
+.msg:not(:last-child) .redo { display: none !important; }
+body.busy .redo, body.busy .edit, body.busy .msg form .pill { visibility: hidden; }
+.msg.bot { position: relative; padding-left: 42px; }
+.msg.bot > svg { position: absolute; left: 0; top: 0; width: 28px; height: 24px; }
+.msg.bot b { display: block; margin-bottom: 3px; font-size: 14px; font-weight: 600; }
+.msg.wait p { display: flex; gap: 5px; height: 26px; align-items: center; }
+.msg.wait p i { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); animation: wait 1.2s infinite both; }
+.msg.wait p i:nth-child(2) { animation-delay: .16s; }
+.msg.wait p i:nth-child(3) { animation-delay: .32s; }
+@keyframes wait { 0%, 70%, 100% { opacity: .3; } 35% { opacity: 1; } }
+.msg.error p { color: var(--bad); }
+.rate { display: flex; gap: 2px; margin: 6px 0 0 -8px; }
+.rate button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r1); color: var(--soft); }
+.rate button:hover { background: var(--box); color: var(--ink); }
+.rate button[aria-pressed=true] { color: var(--accent); }
+.rate .vote[aria-pressed=true] svg { fill: color-mix(in srgb, var(--accent) 30%, transparent); }
+.rate svg { width: 17px; height: 17px; }
+.rate .bad svg { transform: rotate(180deg); }
+details { margin-top: 8px; font-size: 14px; color: var(--soft); }
+summary { width: fit-content; padding: 4px 0; cursor: pointer; }
+summary:hover { color: var(--ink); }
+blockquote { margin: 4px 0 0; padding: 12px 16px; border-radius: var(--r2); background: var(--box); overflow-wrap: anywhere; }
+
+dialog { width: min(400px, 100% - 32px); padding: 24px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--box); color: var(--ink); box-shadow: 0 24px 60px #0005; }
+dialog::backdrop { background: #0009; }
+dialog label, dialog h2 { display: block; margin: 0; font-size: 18px; font-weight: 650; }
+dialog p { margin: 4px 0 18px; color: var(--soft); overflow-wrap: anywhere; }
+dialog input { width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--bg); font-size: 16px; }
+dialog input:focus { border-color: var(--edge); }
+dialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.plain, .pill { min-height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 500; }
+.plain:hover { background: var(--raise); }
+.pill { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.pill:hover { background: var(--accent-up); }
+.pill.red { background: var(--bad); color: var(--on-bad); }
+.pill.red:hover { background: var(--bad-up); }
+
+/* Menus */
+#me span:last-of-type { flex: 1; }
+#me .who { display: block; line-height: 1.3; }
+#me small { display: block; font-size: 12.5px; color: var(--soft); }
+#account { left: 10px; bottom: 68px; width: 240px; }
+#chatmenu { width: 170px; }
+[popover] { position: fixed; inset: auto; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--box); color: var(--ink); box-shadow: 0 16px 40px #0004; }
+[popover] .row { color: inherit; text-decoration: none; }
+[popover] .row:hover { background: var(--raise); }
+[popover] svg { color: var(--soft); }
+#chatmenu .red, #chatmenu .red svg { color: var(--bad); }
+#toast { position: fixed; z-index: 20; left: 50%; bottom: 190px; padding: 9px 16px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px #0006; transform: translate(-50%, 8px); opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+#account small { color: var(--soft); font-size: 13px; }
+
+/* Tokens in the chat */
+#count { padding: 0 6px; font-size: 13px; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#count.bad { color: var(--bad); }
+.rate .info[aria-expanded=true] { color: var(--ink); background: var(--raise); }
+.rate .used { align-self: center; margin-left: 4px; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+#hint button { margin-left: 8px; padding: 2px 4px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Usage and settings take the place of the chat. */
+.view { display: none; flex: 1; overflow-y: auto; padding: 12px max(20px, calc(50% - 470px)) 64px; }
+body.view-usage #usage, body.view-settings #settings { display: block; }
+body[class*=view-] main > :not(header, .view, #drop) { display: none !important; }
+body[class*=view-] main::after { content: none !important; }
+.view h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; font-weight: 700; letter-spacing: -.025em; }
+.view h2 { margin: 44px 0 12px; font-size: 18px; font-weight: 650; }
+.view p { margin: 8px 0 0; color: var(--soft); }
+.num { font-variant-numeric: tabular-nums; }
+.now { display: grid; gap: 4px; margin-top: 28px; padding: 22px 24px 24px; border-radius: var(--r3); background: var(--box); }
+.now strong { font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; }
+.now span { color: var(--soft); }
+#days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+#days div { display: flex; flex-direction: column; text-align: center; font-size: 13px; color: var(--soft); }
+#days .bar { justify-content: flex-end; height: 140px; margin: 6px 0 8px; border-radius: var(--r1); background: var(--tile); overflow: hidden; }
+#days .bar i { display: block; background: var(--accent); }
+#days .bar i.in { background: var(--deep); }
+#days div.today { color: var(--ink); }
+.key { display: flex; gap: 18px; margin-bottom: 14px; font-size: 13px; color: var(--soft); }
+.key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--accent); }
+.key i.in { background: var(--deep); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { font-size: 13px; font-weight: 500; color: var(--soft); }
+th:first-child, td:first-child { text-align: left; }
+.view textarea { min-height: 110px; max-height: none; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--box); resize: vertical; }
+.view textarea:focus { border-color: var(--edge); }
+#sum { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 14px 0; color: var(--soft); }
+#sum b { color: var(--ink); font-size: 18px; }
+#pieces { line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+#pieces span { padding: 3px 1px; border-radius: 4px; background: var(--piece1); }
+#pieces span:nth-child(3n+2) { background: var(--piece2); }
+#pieces span:nth-child(3n) { background: var(--piece3); }
+.switch { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--bg); font-size: 14px; }
+.switch button { min-height: 32px; padding: 0 13px; border-radius: 8px; color: var(--soft); }
+.switch button[aria-pressed=true] { background: var(--line); color: var(--ink); }
+#settings { padding-inline: max(20px, calc(50% - 360px)); }
+#settings h2 { margin-bottom: 4px; }
+.set { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 68px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.set > :first-child { flex: 1; }
+.set b { display: block; font-weight: 500; }
+.set small { display: block; color: var(--soft); font-size: 13.5px; }
+.set .switch { flex: none; background: var(--box); }
+.set .switch button { min-height: 38px; }
+.set input { width: 220px; height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--box); }
+.set input:focus { outline: 0; border-color: var(--edge); }
+.set .pick { position: relative; display: flex; align-items: center; }
+.set select { width: 220px; height: 44px; border: 1px solid var(--line); background: var(--box); }
+.set .pick svg { position: absolute; right: 10px; width: 16px; pointer-events: none; color: var(--soft); }
+.set .plain { flex: none; min-height: 44px; border: 1px solid var(--line); text-decoration: none; display: inline-flex; align-items: center; }
+.set .red { color: var(--bad); }
+.set button:disabled { opacity: .45; cursor: default; }
+#drop { position: absolute; z-index: 5; inset: 12px; display: grid; place-items: center; border: 2px dashed var(--edge); border-radius: var(--r3); background: var(--drop); font-size: 18px; pointer-events: none; }
+#shade { display: none; }
+
+/* With the sidebar open the name is already on screen. */
+@media (min-width: 761px) { body:not(.closed) .tools [data-do=name] { display: none; } }
+@media (max-width: 760px) {
+  aside { position: fixed; z-index: 10; inset: 0 auto 0 0; width: min(290px, 84vw); }
+  body:not(.closed) #shade { display: block; position: fixed; z-index: 9; inset: 0; background: #0009; }
+  #chats .icon { opacity: 1; }
+  .tools .wide { display: none; }
+  #send { padding: 0 11px; }
+  #hello { padding-right: 10px; }
+  body.home main::after { flex: 1.6; }
+}
+@media (hover: none) { .msg.user .edit { opacity: 1; } }
+@media (max-width: 520px) {
+  .now { padding: 18px; }
+  #days { gap: 5px; }
+  #days .sum { font-size: 11px; }
+}
+@media (max-width: 520px) { .set { flex-direction: column; align-items: stretch; } .set .plain, .set .switch { align-self: flex-start; } .set input, .set select { width: 100%; } }
+@media (max-width: 520px) { #tips { grid-template-columns: 1fr; } #tips button { padding-block: 8px 9px; } }
+@media (max-height: 660px) { #tips button:nth-child(n+3) { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="home">
+<svg hidden>
+  <symbol id="hat" viewBox="0 0 120 104">
+    <ellipse cx="60" cy="89" rx="58" ry="14" fill="#2f7d70"/>
+    <ellipse cx="60" cy="86" rx="58" ry="13" fill="#62c3b0"/>
+    <path d="M27 84C38 64 43 42 51 26 57 13 69 5 85 8c9 1.500 15 7 16 15-8-4-16-4-21 1-1 14 5 42 13 60-17 9-49 9-66 0z" fill="#62c3b0"/>
+    <path d="M101 23c-8-4-16-4-21 1-1 14 5 42 13 60-7 4-16 6-25 6.600C73 66 66 42 71 25c5-9 20-11 30-2z" fill="#3d9484"/>
+    <path d="M31 75c16 9 42 9 58 0l4 10c-17 9.500-49 9.500-66 0z" fill="#e9b94f"/>
+    <path d="M70 80.800c7-1 13.600-2.900 19-5.800l4 10c-6.500 3.600-15 5.900-24 6.700z" fill="#c8912f"/>
+    <path d="M52 79.500h14v11.800H52z" fill="#fbe3a0"/><path d="M55.500 83h7v4.800h-7z" fill="#a8741f"/>
+  </symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="M9.500 4.500v15"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 3.500a8.500 8.500 0 1 1-4.200 15.900L3.500 20.500l1.100-4.300A8.500 8.500 0 0 1 12 3.500zM12 8.800v6.400M8.800 12h6.400"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.500 3.500H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9zM13.500 3.500V9H19M8.500 13h7M8.500 16.500h5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c.8-3.800 3.800-5.500 7.500-5.500s6.700 1.700 7.500 5.500"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10.300 10.500v5.500M13.700 10.500v5.500"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5.500M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7.500" y="7.500" width="9" height="9" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-good" viewBox="0 0 24 24"><path d="M7.500 10.500v9.500H4.500v-9.500zM7.500 11l4-7.500c1.600 0 2.600 1.200 2.300 2.800L13.200 9.500h5c1.300 0 2.200 1.200 1.900 2.400l-1.500 6.400c-.2 1-1.100 1.700-2.100 1.700h-9"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.500 19.500h15M7 16v-4.500M12 16V5.500M17 16V9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11.500" rx="2"/><path d="M15.500 8.500V6a2 2 0 0 0-2-2H6.500a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4.500V9H15"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4.500 9.500v5h3.200l4.300 4v-13l-4.300 4zM15.300 9.300a4 4 0 0 1 0 5.400M17.800 6.800a7.400 7.400 0 0 1 0 10.400"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19l.8-3.800L15.600 5.400a1.900 1.900 0 0 1 2.700 0l.3.300a1.900 1.900 0 0 1 0 2.700L8.800 18.200zM13.800 7.200l3 3"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.600"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11.300v4.700M12 8.100v.01"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7.500h8.500M17.500 7.500H20M4 16.500h2.500M11.500 16.500H20"/><circle cx="15" cy="7.500" r="2.500"/><circle cx="9" cy="16.500" r="2.500"/></symbol>
+  <symbol id="i-hat" viewBox="0 0 24 24"><path d="M6.800 16.500C8.500 12 9 8.500 10.500 5.500c1.200-2 4-2.500 6.500-.8-2-.3-3 .3-3 1.600.3 3.500 1.500 7 3.200 10.200"/><ellipse cx="12" cy="17" rx="9" ry="2.600"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L19.500 9M19.500 4.500V9H15M19.500 12a7.500 7.500 0 0 1-13 5.100L4.500 15M4.500 19.500V15H9"/></symbol>
+</svg>
+
+<aside aria-label="메뉴">
+  <div class="top">
+    <strong><svg class="hat" aria-hidden="true"><use href="#hat"/></svg>Quillhat</strong>
+    <button class="icon" id="close" type="button" aria-label="사이드바 닫기"><svg class="i"><use href="#i-panel"/></svg></button>
+  </div>
+  <button class="row" id="new" type="button"><svg class="i"><use href="#i-new"/></svg><span>새 채팅</span></button>
+  <ul id="chats" aria-label="지난 채팅"></ul>
+  <button class="row" id="me" type="button" popovertarget="account"><span class="face" id="face"></span><span class="who"><span id="myname"></span></span></button>
+</aside>
+<div id="account" popover>
+  <button class="row" data-do="usage" type="button"><svg class="i"><use href="#i-chart"/></svg><span>사용량</span></button>
+  <button class="row" data-do="settings" type="button"><svg class="i"><use href="#i-gear"/></svg><span>설정</span></button>
+  <a class="row" href="intro.html"><svg class="i"><use href="#i-hat"/></svg><span>Wizard v1.0 flash 소개</span></a>
+</div>
+<div id="chatmenu" popover>
+  <button class="row" id="rename" type="button"><svg class="i"><use href="#i-pen"/></svg><span>이름 바꾸기</span></button>
+  <button class="row red" id="delete" type="button"><svg class="i"><use href="#i-bin"/></svg><span>삭제</span></button>
+</div>
+<div id="toast" role="status"></div>
+<div id="shade"></div>
+
+<main>
+  <header>
+    <button class="icon" id="menu" type="button" aria-label="사이드바 열기"><svg class="i"><use href="#i-panel"/></svg></button>
+    <h2 id="title"></h2>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <div class="space only-home"></div>
+  <div class="mid only-home" id="hello">
+    <div><h1 id="greet"></h1><p>영어로 대화할 수 있어요.</p></div>
+    <svg viewBox="0 0 120 104" aria-hidden="true"><ellipse cx="60" cy="98" rx="50" ry="7" fill="#0005"/><use href="#hat"/></svg>
+  </div>
+  <form id="form" class="mid">
+    <div class="box">
+      <div class="file" id="file" hidden><svg class="i"><use href="#i-file"/></svg><span id="filename"></span><button class="icon" id="unfile" type="button" aria-label="파일 빼기"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <textarea id="text" rows="1" placeholder="영어로 메시지를 입력하세요" aria-label="메시지"></textarea>
+      <div class="tools">
+        <span class="model"><select id="model" aria-label="모델 선택"></select><svg class="i"><use href="#i-down"/></svg></span>
+        <span id="count" aria-live="off"></span>
+        <span class="gap"></span>
+        <button class="act" data-do="file" type="button" aria-label=".txt 파일 올리기"><svg class="i"><use href="#i-file"/></svg><span class="wide">.txt 첨부</span></button>
+        <button class="act" data-do="name" type="button" aria-label="내 이름 바꾸기"><svg class="i"><use href="#i-user"/></svg><span class="wide" id="yourname"></span></button>
+        <button id="send"><svg class="i"><use href="#i-up"/></svg><span class="wide"></span></button>
+      </div>
+    </div>
+    <p id="hint" role="status"></p>
+  </form>
+  <div class="mid only-home"><div id="start"><div><span>이렇게 말을 걸어 보세요</span><button id="more" type="button"><svg class="i"><use href="#i-swap"/></svg>다른 예시</button></div><div id="tips"></div></div><p id="setup" hidden>아직 학습된 모델이 없습니다. 터미널에서 <code>./ai train --hours 2</code> 로 학습하면 여기에 나타납니다.</p></div>
+  <section class="view" id="usage" aria-labelledby="usage-title">
+    <h1 id="usage-title">사용량</h1>
+    <div class="now">
+      <strong class="num" id="part"></strong>
+      <span class="num" id="left"></span>
+    </div>
+    <p>토큰은 AI가 글을 읽고 쓰는 단위입니다. 대화가 길수록 앞 내용을 다시 읽어서 더 많이 씁니다.</p>
+    <h2>지난 7일</h2>
+    <div class="key"><span><i></i>쓴 답변(출력)</span><span><i class="in"></i>읽은 대화(입력)</span></div>
+    <div id="days"></div>
+    <h2>모델별</h2>
+    <div class="scroll"><table><thead><tr><th>모델</th><th>답변</th><th>입력</th><th>출력</th><th>합계</th></tr></thead><tbody id="bymodel"></tbody></table></div>
+    <h2><label for="calc">토큰 계산기</label></h2>
+    <textarea id="calc" placeholder="영어 문장을 넣으면 Quillhat이 어떻게 나눠 읽는지 보여줍니다"></textarea>
+    <div class="num" id="sum"></div>
+    <div id="pieces"></div>
+  </section>
+  <section class="view" id="settings" aria-labelledby="settings-title">
+    <h1 id="settings-title">설정</h1>
+    <h2>화면</h2>
+    <div class="set"><div><b>언어</b><small>버튼과 안내 글에만 적용됩니다. 대화는 영어로만 할 수 있습니다.</small></div><div class="switch" data-set="lang"><button type="button" value="ko" lang="ko">한국어</button><button type="button" value="en" lang="en">English</button></div></div>
+    <div class="set"><div><b>테마</b><small>시스템을 고르면 맥의 화면 모드를 따라갑니다.</small></div><div class="switch" data-set="theme"><button type="button" value="system">시스템</button><button type="button" value="light">라이트</button><button type="button" value="dark">다크</button></div></div>
+    <div class="set"><div><b>대화 글자 크기</b></div><div class="switch" data-set="size"><button type="button" value="15">작게</button><button type="button" value="16">보통</button><button type="button" value="19">크게</button></div></div>
+    <h2>나</h2>
+    <div class="set"><label for="setname"><b>이름</b><small>Quillhat이 대화할 때 이 이름으로 부릅니다.</small></label><input id="setname" maxlength="30" autocomplete="off" placeholder="예: 정준"></div>
+    <h2>소리 내어 읽기</h2>
+    <div class="set"><label for="voice"><b>목소리</b><small>이 컴퓨터에 설치된 영어 목소리입니다.</small></label><span class="pick"><select id="voice"></select><svg class="i"><use href="#i-down"/></svg></span></div>
+    <div class="set"><div><b>빠르기</b></div><div class="switch" data-set="rate"><button type="button" value="0.75">느리게</button><button type="button" value="1">보통</button><button type="button" value="1.25">빠르게</button></div></div>
+    <div class="set"><div><b>들어 보기</b><small lang="en" id="sample">Hello! It's nice to talk to you.</small></div><div class="rate" id="try"></div></div>
+    <h2>대화 기록</h2>
+    <div class="set"><div><b>내려받기</b><small>모든 대화를 .txt 파일 하나로 저장합니다.</small></div><button class="plain" id="export" type="button">내려받기</button></div>
+    <div class="set"><div><b>모두 삭제</b><small id="setchats"></small></div><button class="plain red" id="clear" type="button">모두 삭제</button></div>
+  </section>
+  <input id="input" type="file" accept=".txt,text/plain" hidden>
+  <div id="drop" hidden>.txt 파일을 여기에 놓으세요</div>
+</main>
+
+<dialog id="namebox">
+  <form method="dialog" id="nameform">
+    <label for="name">내 이름</label>
+    <p>Quillhat이 대화할 때 이 이름으로 불러 줍니다.</p>
+    <input id="name" maxlength="30" autocomplete="off" placeholder="예: 정준">
+    <div><button class="plain" type="button" id="cancel">취소</button><button class="pill">저장</button></div>
+  </form>
+</dialog>
+<dialog id="titlebox">
+  <form method="dialog" id="titleform">
+    <label for="newtitle">채팅 이름 바꾸기</label>
+    <p></p>
+    <input id="newtitle" maxlength="60" autocomplete="off">
+    <div><button class="plain" type="button" id="notitle">취소</button><button class="pill">저장</button></div>
+  </form>
+</dialog>
+<dialog id="delbox" aria-labelledby="deltitle">
+  <form method="dialog">
+    <h2 id="deltitle">채팅을 삭제할까요?</h2>
+    <p id="delname"></p>
+    <div><button class="plain" value="no">취소</button><button class="pill red" value="yes">삭제</button></div>
+  </form>
+</dialog>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const MAX_FILE = 1024 * 1024, MAX_CHATS = 50;
+
+  // ---- Two languages. The words in the HTML are Korean; their English is in EN. Words made here use tr().
+  const english = () => document.documentElement.lang === "en";
+  const tr = (ko, en) => english() ? en : ko;
+  const EN = {
+    "메뉴": "Menu", "사이드바 닫기": "Close sidebar", "사이드바 열기": "Open sidebar", "새 채팅": "New chat", "지난 채팅": "Past chats",
+    "사용량": "Usage", "설정": "Settings", "Wizard v1.0 flash 소개": "About Wizard v1.0 flash", "이름 바꾸기": "Rename", "삭제": "Delete",
+    "영어로 대화할 수 있어요.": "Let's chat in English.", "파일 빼기": "Remove file", "영어로 메시지를 입력하세요": "Type a message", "메시지": "Message", "모델 선택": "Choose a model",
+    ".txt 파일 올리기": "Upload a .txt file", ".txt 첨부": "Attach .txt", "내 이름 바꾸기": "Change your name", "보내기": "Send",
+    "이렇게 말을 걸어 보세요": "Try saying", "다른 예시": "More examples",
+    "아직 학습된 모델이 없습니다. 터미널에서": "There is no trained model yet. Run", "로 학습하면 여기에 나타납니다.": "in the terminal to train one, and it will show up here.",
+    "토큰은 AI가 글을 읽고 쓰는 단위입니다. 대화가 길수록 앞 내용을 다시 읽어서 더 많이 씁니다.": "Tokens are the pieces that the AI reads and writes. Longer chats use more, because Quillhat reads the earlier messages again.",
+    "지난 7일": "Last 7 days", "쓴 답변(출력)": "Answers written (output)", "읽은 대화(입력)": "Messages read (input)",
+    "모델별": "By model", "모델": "Model", "답변": "Answers", "입력": "Input", "출력": "Output", "합계": "Total",
+    "토큰 계산기": "Token calculator", "영어 문장을 넣으면 Quillhat이 어떻게 나눠 읽는지 보여줍니다": "Enter some English to see how Quillhat splits it up",
+    "화면": "Display", "언어": "Language", "버튼과 안내 글에만 적용됩니다. 대화는 영어로만 할 수 있습니다.": "Changes the buttons and messages. Quillhat itself only chats in English.",
+    "테마": "Theme", "시스템을 고르면 맥의 화면 모드를 따라갑니다.": "System follows the appearance of your Mac.", "시스템": "System", "라이트": "Light", "다크": "Dark",
+    "대화 글자 크기": "Chat text size", "작게": "Small", "보통": "Normal", "크게": "Large",
+    "나": "You", "이름": "Name", "Quillhat이 대화할 때 이 이름으로 부릅니다.": "Quillhat calls you this in chats.", "예: 정준": "e.g. Alex",
+    "소리 내어 읽기": "Read aloud", "목소리": "Voice", "이 컴퓨터에 설치된 영어 목소리입니다.": "English voices installed on this computer.",
+    "빠르기": "Speed", "느리게": "Slow", "빠르게": "Fast", "들어 보기": "Listen",
+    "대화 기록": "Chat history", "내려받기": "Download", "모든 대화를 .txt 파일 하나로 저장합니다.": "Saves all chats in one .txt file.", "모두 삭제": "Delete all",
+    ".txt 파일을 여기에 놓으세요": "Drop a .txt file here",
+    "내 이름": "Your name", "Quillhat이 대화할 때 이 이름으로 불러 줍니다.": "Quillhat will call you this in chats.", "취소": "Cancel", "저장": "Save", "채팅 이름 바꾸기": "Rename chat",
+    "채팅을 삭제할까요?": "Delete this chat?",
+  };
+  // Every Korean word of the HTML, with its place: [text node or element, attribute, Korean, English].
+  const WORDS = [];
+  {
+    const add = (node, attr, ko, own) => { const en = own || EN[ko.trim()]; if (en) WORDS.push([node, attr, ko, ko.replace(ko.trim(), en)]); };
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) add(texts.currentNode, "", texts.currentNode.data, texts.currentNode.parentElement.dataset.en);
+    for (const attr of ["aria-label", "placeholder"]) document.querySelectorAll(`[${attr}]`).forEach(e => add(e, attr, e.getAttribute(attr)));
+  }
+  const drawWords = () => WORDS.forEach(([node, attr, ko, en]) => attr ? node.setAttribute(attr, tr(ko, en)) : node.data = tr(ko, en));
+
+  const TIPS = [
+    [["인사하기", "Say hello", "Hi! How are you today?"], ["이름 묻기", "Ask its name", "What's your name?"], ["할 수 있는 일", "What it can do", "What can you do?"], ["농담 듣기", "Hear a joke", "Tell me a joke."]],
+    [["심심할 때", "When you're bored", "I'm bored."], ["취미 묻기", "Hobbies", "What do you like to do for fun?"], ["음악 이야기", "Music", "Do you like music?"], ["음식 이야기", "Food", "What's your favorite food?"]],
+    [["하루 이야기", "Your day", "I had a long day."], ["주말 계획", "Weekend plans", "What should I do this weekend?"], ["반려동물", "Pets", "Do you have any pets?"], ["요리 이야기", "Cooking", "I'm learning to cook."]],
+  ];
+  const FILE_TIPS = [["무슨 내용인지", "What it's about", "What is this file about?"], ["요약하기", "Summary", "Summarize this file."], ["핵심 찾기", "Main point", "What is the main point?"]];
+  // Storage can be blocked in private windows; the page works without it.
+  const store = {
+    get(k, other) { try { return JSON.parse(localStorage.getItem("wizard." + k)) ?? other; } catch { return other; } },
+    set(k, v) { try { localStorage.setItem("wizard." + k, JSON.stringify(v)); return true; } catch { return false; } },
+  };
+
+  // A chat: { id, title, file: {name, text} | null, turns: [{ user, bot, model, source, name, cut, good }] }
+  let chats = store.get("chats", []);
+  if (!Array.isArray(chats)) chats = [];
+  const fresh = () => ({ id: Date.now() + "-" + Math.random().toString(36).slice(2), title: "", file: null, turns: [] });
+  let chat = fresh();
+  let name = String(store.get("name", ""));
+  const num = n => Math.round(n).toLocaleString("ko");
+  // Every answer: { at, model, in, out }. Read again each time, because another tab may have added some.
+  const usage = () => { const u = store.get("usage", []); return Array.isArray(u) ? u : []; };
+  function addUsage(model, used) {
+    const from = Date.now() - 31 * 24 * 36e5;
+    store.set("usage", [...usage().filter(u => u.at > from), { at: Date.now(), model, in: used.input, out: used.output }].slice(-5000));
+  }
+  let models = [], running = null, tips = 0, offline = false, loaded = false;
+
+  function saveChats() {
+    chats = chats.slice(0, MAX_CHATS);
+    // Files take the most room: when the storage is full, keep only the one of the open chat.
+    if (!store.set("chats", chats)) store.set("chats", chats.map(c => c === chat ? c : { ...c, file: null }));
+  }
+
+  let toastTimer;
+  function toast(text) {
+    $("toast").textContent = text;
+    $("toast").classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("on"), 1800);
+  }
+  const iconButton = (className, label, icon, onclick) => {
+    const b = make("button", { type: "button", className, title: label, onclick });
+    b.setAttribute("aria-label", label);
+    b.innerHTML = `<svg class="i"><use href="#i-${icon}"/></svg>`;
+    return b;
+  };
+  const setIcon = (b, icon, label) => {
+    b.querySelector("use").setAttribute("href", "#i-" + icon);
+    if (label) { b.title = label; b.setAttribute("aria-label", label); }
+  };
+
+  const hint = (text, bad) => {
+    $("hint").textContent = text || tr("Quillhat은 작은 AI라서 답이 틀릴 수 있습니다.", "Quillhat is a small AI, so its answers can be wrong.");
+    $("hint").classList.toggle("bad", !!bad);
+  };
+  // "#usage" and "#settings" in the address, so that the back button works.
+  const view = () => ["usage", "settings"].find(v => location.hash === "#" + v) || "";
+  const open = v => { if (view() !== v) location.hash = v; if (innerWidth <= 760) toggle(true); };
+  function showView() {
+    hush();
+    const v = view();
+    for (const x of ["usage", "settings"]) document.body.classList.toggle("view-" + x, v === x);
+    if (v === "usage") drawUsage();
+    if (v === "settings") drawSettings();
+    refresh();
+    if (v) $(v).scrollTop = 0;
+  }
+
+  function drawUsage() {
+    const all = usage();
+    const days = [...Array(7)].map((_, i) => {
+      const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 6 + i);
+      const to = new Date(from); to.setDate(to.getDate() + 1);
+      const of = all.filter(u => u.at >= from && u.at < to);
+      return { from, in: of.reduce((a, u) => a + u.in, 0), out: of.reduce((a, u) => a + u.out, 0) };
+    });
+    $("part").textContent = num(days[6].in + days[6].out);
+    $("left").textContent = tr("오늘 쓴 토큰", "Tokens used today");
+    const most = Math.max(1, ...days.map(d => d.in + d.out));
+    const bar = (n, c) => { const i = make("i", { className: c }); i.style.height = n / most * 100 + "%"; return i; };
+    $("days").replaceChildren(...days.map((d, i) => make("div", { className: i === 6 ? "today" : "", title: tr(`입력 ${num(d.in)} · 출력 ${num(d.out)}`, `Input ${num(d.in)} · output ${num(d.out)}`) },
+      make("span", { className: "num sum", textContent: num(d.in + d.out) }),
+      make("div", { className: "bar" }, bar(d.out, ""), bar(d.in, "in")),
+      make("span", { textContent: i === 6 ? tr("오늘", "Today") : d.from.toLocaleDateString(tr("ko", "en"), { weekday: "short" }) }))));
+    const by = new Map();
+    for (const u of all) {
+      const m = by.get(u.model) || { n: 0, in: 0, out: 0 };
+      by.set(u.model, { n: m.n + 1, in: m.in + u.in, out: m.out + u.out });
+    }
+    const cells = (...c) => make("tr", {}, ...c.map(t => make("td", { textContent: t })));
+    $("bymodel").replaceChildren(...(by.size ? [...by].map(([m, u]) => cells(m, num(u.n), num(u.in), num(u.out), num(u.in + u.out))) : [cells(tr("아직 쓴 기록이 없습니다.", "Nothing used yet."), "", "", "", "")]));
+  }
+
+  const readSize = () => document.documentElement.style.setProperty("--read", (Number(store.get("size", 16)) || 16) + "px");
+  function drawSettings() {
+    const now = { theme: store.get("theme", "dark"), size: store.get("size", 16), rate: store.get("rate", 1), lang: document.documentElement.lang };
+    for (const s of document.querySelectorAll("[data-set]")) s.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.value === String(now[s.dataset.set])));
+    if (document.activeElement !== $("setname")) $("setname").value = name;
+    $("setchats").textContent = chats.length ? tr(`저장된 대화 ${chats.length}개를 지웁니다. 되돌릴 수 없습니다.`, `Deletes ${chats.length === 1 ? "the 1 saved chat" : `all ${chats.length} saved chats`}. This can't be undone.`) : tr("저장된 대화가 없습니다.", "There are no saved chats.");
+    $("export").disabled = $("clear").disabled = !chats.length;
+    const voices = englishVoices(), land = new Intl.DisplayNames(tr("ko", "en"), { type: "region" });
+    const where = v => { try { return ` (${land.of(v.lang.slice(3, 5).toUpperCase())})`; } catch { return ""; } };
+    $("voice").replaceChildren(...(voices.length ? voices.map(v => new Option(v.name.replace(/ \(.*/, "") + where(v), v.voiceURI)) : [new Option(tr("영어 목소리 없음", "No English voice"), "")]));
+    $("voice").disabled = !voices.length;
+    $("voice").value = englishVoice()?.voiceURI || "";
+    $("try").replaceChildren(speakButton($("sample").textContent));
+  }
+  const choose = {
+    theme: v => { store.set("theme", v); setTheme(); },
+    size: v => { store.set("size", +v); readSize(); },
+    rate: v => store.set("rate", +v),
+    lang: v => { store.set("lang", v); setLang(v); },
+  };
+  function exportChats() {
+    const text = chats.map(c => [`# ${c.title}`, new Date(c.at || parseInt(c.id)).toLocaleString(tr("ko", "en")), ...(c.file ? [`${tr("파일", "File")}: ${c.file.name}`] : []), "",
+      ...c.turns.map(t => `${name || tr("나", "Me")}: ${t.user}\n${t.model}: ${t.bot}\n`)].join("\n")).join("\n\n");
+    const a = make("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain" })), download: `wizard-${tr("대화", "chats")}-${new Date().toLocaleDateString("sv")}.txt` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  async function countTokens(text, pieces) {
+    const res = await fetch("/api/tokens", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: $("model").value, text, pieces }) });
+    if (!res.ok) throw new Error();
+    return res.json();
+  }
+  // Counts a moment after the last key. An older answer that arrives late is ignored.
+  const later = run => { let timer, turn = 0; return () => { clearTimeout(timer); const t = ++turn; timer = setTimeout(() => run(() => t === turn), 200); }; };
+  const countText = later(async fresh => {
+    const text = $("text").value;
+    let n = 0;
+    if (text.trim() && models.length) try { n = (await countTokens(text)).count; } catch { n = 0; }
+    if (!fresh()) return;
+    const room = (current()?.context || 512) - 100; // The answer needs some, too.
+    $("count").textContent = n ? tr(`${num(n)} 토큰`, n === 1 ? "1 token" : `${num(n)} tokens`) : "";
+    $("count").classList.toggle("bad", n > room);
+    $("count").title = n > room ? tr(`한 번에 ${num(room)} 토큰 정도만 읽을 수 있어서 앞부분은 잘립니다.`, `Quillhat can only read about ${num(room)} tokens at once, so the beginning will be cut off.`) : "";
+  });
+  const calculate = later(async fresh => {
+    const text = $("calc").value;
+    let r = null;
+    if (text.trim()) try { r = await countTokens(text, true); } catch { r = { error: true }; }
+    if (!fresh()) return;
+    const item = (label, v) => make("span", {}, label + " ", make("b", { textContent: v }));
+    $("sum").replaceChildren(...(!r ? [] : r.error ? [tr("토큰을 세지 못했습니다. 서버를 껐다가 다시 켜 주세요.", "The tokens could not be counted. Please restart the server.")] :
+      [item(tr("토큰", "Tokens"), num(r.count)), item(tr("글자", "Characters"), num([...text].length)), item(tr("토큰 하나에", "Characters per token"), ([...text].length / Math.max(1, r.count)).toFixed(1) + tr("자", ""))]));
+    $("pieces").replaceChildren(...(r?.pieces || []).map(t => make("span", { textContent: t })));
+    if (r && r.count > (r.pieces || []).length && !r.error) $("pieces").append(" …");
+  });
+
+  const current = () => models.find(m => m.id === $("model").value);
+
+  function refresh() {
+    const home = !$("log").childElementCount;
+    document.body.classList.toggle("home", home);
+    document.body.classList.toggle("busy", !!running);
+    $("title").textContent = home || view() ? "" : chat.title;
+    $("myname").textContent = name || tr("이름 설정", "Set your name");
+    $("face").textContent = name ? [...name][0].toUpperCase() : "?";
+    $("yourname").textContent = name || tr("이름 설정", "Set your name");
+    $("greet").textContent = name ? tr(`${name}님, 반가워요`, `Hello, ${name}`) : tr("반가워요, Quillhat입니다", "Hello, I'm Quillhat");
+    $("file").hidden = !chat.file;
+    $("filename").textContent = chat.file ? chat.file.name : "";
+    $("setup").hidden = !!models.length || offline || !loaded;
+    $("start").hidden = !models.length;
+    $("more").hidden = !!chat.file;
+    $("menu").hidden = !document.body.classList.contains("closed");
+    const list = !models.length ? [] : chat.file ? FILE_TIPS : TIPS[tips];
+    $("tips").replaceChildren(...list.map(([ko, en, t]) => make("button", { type: "button", onclick: () => ask(t) }, make("small", { textContent: tr(ko, en) }), t)));
+    const m = current();
+    $("model").title = m ? tr(`파라미터 ${num(m.params / 1e4)}만 개`, `${(m.params / 1e6).toFixed(1)} million parameters`) : "";
+    $("send").disabled = !running && (!$("text").value.trim() || !models.length);
+    $("send").setAttribute("aria-label", running ? tr("멈추기", "Stop") : tr("보내기", "Send"));
+    $("send").querySelector("span").textContent = running ? tr("멈추기", "Stop") : tr("보내기", "Send");
+    $("send").querySelector("use").setAttribute("href", running ? "#i-stop" : "#i-up");
+    let day = "";
+    $("chats").replaceChildren(...chats.flatMap(c => {
+      const item = make("li", { className: c === chat ? "on" : "" },
+        make("button", { type: "button", className: "row", title: c.title, onclick: () => show(c) }, make("span", { textContent: c.title })),
+        menuButton(c));
+      if (day === (day = dayOf(c))) return [item];
+      return [make("li", { className: "day", textContent: day }), item];
+    }));
+    if (!chats.length) $("chats").append(make("li", { className: "none", textContent: tr("아직 나눈 대화가 없어요.", "No chats yet.") }));
+  }
+
+  // Chats are sorted by their last answer. Older ones only have the time in their id.
+  function dayOf(c) {
+    const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(c.at || parseInt(c.id)).setHours(0, 0, 0, 0)) / 864e5);
+    return days < 1 ? tr("오늘", "Today") : days < 2 ? tr("어제", "Yesterday") : days <= 7 ? tr("지난 7일", "Last 7 days") : tr("이전", "Older");
+  }
+
+  // "..." next to a chat. All chats share one menu.
+  let picked = null;
+  function menuButton(c) {
+    const b = iconButton("icon", tr(`${c.title} 메뉴`, `Menu of ${c.title}`), "dots", () => {
+      picked = c;
+      const at = b.getBoundingClientRect(), menu = $("chatmenu").style, height = 94;
+      menu.left = Math.min(at.left, innerWidth - 180) + "px";
+      menu.top = (at.bottom + height > innerHeight ? at.top - height : at.bottom) + "px";
+    });
+    b.setAttribute("popovertarget", "chatmenu");
+    return b;
+  }
+  function renameChat(c) {
+    $("titleform").querySelector("p").textContent = c.title;
+    $("newtitle").value = c.title;
+    $("titleform").onsubmit = () => {
+      const title = $("newtitle").value.trim();
+      if (!title) return;
+      c.title = title;
+      saveChats();
+      refresh();
+    };
+    $("titlebox").showModal();
+    $("newtitle").select();
+  }
+  function confirmDelete(title, text, then) {
+    $("deltitle").textContent = title;
+    $("delname").textContent = text;
+    $("delbox").returnValue = "";
+    $("delbox").onclose = () => { if ($("delbox").returnValue === "yes") then(); };
+    $("delbox").showModal();
+  }
+  const deleteChat = c => confirmDelete(tr("채팅을 삭제할까요?", "Delete this chat?"), c.title, () => {
+    chats = chats.filter(x => x !== c);
+    c.gone = true; // An answer that is still running must not bring it back.
+    saveChats();
+    c === chat ? show(fresh()) : refresh();
+  });
+  const deleteAll = () => confirmDelete(tr(`대화 ${chats.length}개를 모두 삭제할까요?`, chats.length === 1 ? "Delete your 1 chat?" : `Delete all ${chats.length} chats?`), tr("되돌릴 수 없습니다. 남기고 싶으면 먼저 내려받으세요.", "This can't be undone. Download them first if you want to keep them."), () => {
+    chats.forEach(c => c.gone = true);
+    chat.gone = true;
+    chats = [];
+    saveChats();
+    if (running) running.abort();
+    running = null;
+    chat = fresh();
+    $("log").replaceChildren();
+    refresh();
+    drawSettings();
+    toast(tr("대화를 모두 삭제했습니다", "All chats deleted"));
+  });
+
+  let stale = false; // The answers on the page still have their buttons in the other language.
+  function drawLog() {
+    $("log").replaceChildren();
+    chat.turns.forEach((t, i) => {
+      bubble("user", t.user, "", i);
+      const { div } = bubble("bot", t.bot, t.model);
+      finish(div, chat, i);
+    });
+    stale = false;
+  }
+  function setLang(lang) {
+    document.documentElement.lang = lang;
+    drawWords();
+    if (running) stale = true; // An answer that is being written must stay.
+    else drawLog();
+    if (!models.length) $("model").replaceChildren(new Option(tr("모델 없음", "No model"), ""));
+    hint();
+    countText();
+    calculate();
+    showView();
+    if (offline) loadModels(); // Says again that there is no connection.
+  }
+  function show(c) {
+    if (running) running.abort();
+    running = null;
+    hush();
+    if (view()) { history.pushState(null, "", location.pathname); showView(); }
+    chat = c;
+    drawLog();
+    if (innerWidth <= 760) document.body.classList.add("closed");
+    hint();
+    refresh();
+    $("log").scrollTop = $("log").scrollHeight;
+    $("text").focus();
+  }
+
+  async function loadModels() {
+    try {
+      const res = await fetch("/api/models");
+      if (!res.ok) throw new Error();
+      const list = await res.json();
+      loaded = true;
+      if (JSON.stringify(list) === JSON.stringify(models) && !offline && $("model").options.length) return;
+      models = list;
+      const want = $("model").value || store.get("model", "");
+      $("model").replaceChildren(...(models.length ? models.map(m => new Option(m.label, m.id)) : [new Option(tr("모델 없음", "No model"), "")]));
+      if (models.some(m => m.id === want)) $("model").value = want;
+      $("model").disabled = !models.length;
+      if (offline) { offline = false; hint(); }
+    } catch {
+      offline = true;
+      hint(tr("서버에 연결할 수 없습니다. 터미널에서 ./ai serve 를 실행한 뒤 열리는 주소로 접속하세요.", "Can't reach the server. Run ./ai serve in the terminal and open the address it shows."), true);
+    }
+    refresh();
+  }
+
+  // `at` is the place of the question in the chat.
+  function bubble(who, text, model, at) {
+    const p = make("p", { textContent: text });
+    const div = make("div", { className: "msg " + who }, ...(who === "bot" ? [make("b", { textContent: model }), p] : [p]));
+    if (who === "bot") div.insertAdjacentHTML("afterbegin", '<svg aria-hidden="true"><use href="#hat"/></svg>');
+    else div.append(iconButton("icon edit", tr("질문 고치기", "Edit question"), "pen", () => edit(div, text)));
+    div.at = at;
+    $("log").append(div);
+    return { div, p };
+  }
+
+  // The chat starts again from the changed question.
+  function edit(div, text) {
+    const here = chat, after = here.turns.length - div.at - 1;
+    const back = () => { div.classList.remove("editing"); div.replaceChildren(...old); div.querySelector(".edit").focus(); };
+    const old = [...div.childNodes];
+    const box = make("textarea", { value: text, rows: 1 });
+    box.setAttribute("aria-label", tr("질문 고치기", "Edit question"));
+    const fit = () => { box.style.height = "auto"; box.style.height = box.scrollHeight + "px"; };
+    const form = make("form", { onsubmit: e => { e.preventDefault(); ask(box.value, div.at); } }, box,
+      ...(after > 0 ? [make("small", { textContent: tr(`보내면 이 뒤의 대화 ${after}개는 지워집니다.`, `Sending this removes the ${after === 1 ? "message" : `${after} messages`} after it.`) })] : []),
+      make("div", {}, make("button", { type: "button", className: "plain", textContent: tr("취소", "Cancel"), onclick: back }), make("button", { className: "pill", textContent: tr("보내기", "Send") })));
+    box.oninput = fit;
+    box.onkeydown = e => {
+      if (e.isComposing) return;
+      if (e.key === "Escape") back();
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+    };
+    div.classList.add("editing");
+    div.replaceChildren(form);
+    fit();
+    box.focus();
+  }
+
+  // Only answers that quote the file show where they come from.
+  function quote(div, turn) {
+    if (turn.source && /^(The file says|In short):/.test(turn.bot))
+      div.append(make("details", {}, make("summary", { textContent: tr("파일에서 참고한 부분", "From the file") }), make("blockquote", { textContent: turn.source })));
+  }
+
+  function finish(div, c, i) {
+    quote(div, c.turns[i]);
+    const t = c.turns[i];
+    const row = t.cut ? make("div", { className: "rate" }) : rateButtons(c, i);
+    const copy = iconButton("", tr("복사", "Copy"), "copy", async () => {
+      try { await navigator.clipboard.writeText(t.bot); } catch { return toast(tr("복사하지 못했습니다", "Could not copy")); }
+      toast(tr("답변을 복사했습니다", "Answer copied"));
+      setIcon(copy, "check");
+      setTimeout(() => setIcon(copy, "copy"), 1800);
+    });
+    row.append(copy, iconButton("redo", tr("다시 생성", "Try again"), "redo", () => ask(t.user, i)), speakButton(t.bot));
+    if (t.used) row.append(...details(t.used));
+    div.append(row);
+  }
+
+  // The browser reads the answer aloud. Only voices on this computer: others send the text away.
+  let speaking = null;
+  function hush() {
+    if (!speaking) return;
+    const { b } = speaking;
+    speaking = null;
+    setIcon(b, "sound", tr("소리 내어 읽기", "Read aloud"));
+    speechSynthesis.cancel();
+  }
+  // macOS also has joke voices, such as one that sings.
+  const JOKES = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+  const englishVoices = () => (window.speechSynthesis?.getVoices() || []).filter(v => v.localService && /^en[-_]/i.test(v.lang) && !JOKES.test(v.name));
+  function englishVoice() {
+    const all = englishVoices(), us = all.filter(v => /^en[-_]US/i.test(v.lang)), mine = store.get("voice", "");
+    return all.find(v => v.voiceURI === mine) || us.find(v => /premium|enhanced|natural/i.test(v.name))
+      || us.find(v => /^(samantha|ava|allison|alex|microsoft (aria|jenny|zira))/i.test(v.name)) || us[0] || all[0];
+  }
+  function speakButton(text) {
+    const b = iconButton("", tr("소리 내어 읽기", "Read aloud"), "sound", () => {
+      const mine = speaking?.b === b;
+      hush();
+      if (mine) return; // The second click stops it.
+      const voice = englishVoice();
+      if (!voice) return toast(tr("이 컴퓨터에 영어 목소리가 없습니다", "This computer has no English voice"));
+      const u = Object.assign(new SpeechSynthesisUtterance(text), { voice, lang: voice.lang, rate: store.get("rate", 1) });
+      u.onend = u.onerror = () => { if (speaking?.u === u) hush(); };
+      speaking = { b, u };
+      setIcon(b, "stop", tr("읽기 멈추기", "Stop reading"));
+      speechSynthesis.speak(u);
+    });
+    b.hidden = !window.speechSynthesis;
+    return b;
+  }
+
+  function details(used) {
+    const text = make("span", { className: "used", hidden: true, textContent: tr(`입력 ${num(used.input)} · 출력 ${num(used.output)} 토큰`, `${num(used.input)} input · ${num(used.output)} output tokens`) });
+    const b = iconButton("info", tr("세부 사항", "Details"), "info", () => {
+      text.hidden = !text.hidden;
+      b.setAttribute("aria-expanded", !text.hidden);
+    });
+    b.setAttribute("aria-expanded", false);
+    return [b, text];
+  }
+
+  // The ratings go to data/feedback.jsonl on this computer. `./ai reinforce` learns from them.
+  function rateButtons(c, i) {
+    const t = c.turns[i];
+    const row = make("div", { className: "rate" });
+    const show = () => row.querySelectorAll(".vote").forEach(b => b.setAttribute("aria-pressed", t.good === b.good));
+    for (const good of [true, false]) {
+      const b = make("button", { type: "button", className: good ? "vote" : "vote bad", title: good ? tr("좋은 답변", "Good answer") : tr("나쁜 답변", "Bad answer"), good });
+      b.setAttribute("aria-label", b.title);
+      b.innerHTML = '<svg class="i"><use href="#i-good"/></svg>';
+      b.onclick = async () => {
+        const before = t.good;
+        t.good = before === good ? null : good; // A second click takes it back.
+        show();
+        try {
+          const messages = [...c.turns.slice(0, i).flatMap(t => [t.user, t.bot]), t.user];
+          const res = await fetch("/api/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: t.name || null, source: t.source || null, messages, answer: t.bot, good: t.good }),
+          });
+          if (!res.ok) throw new Error();
+          hint(t.good === null ? tr("평가를 취소했습니다.", "Rating removed.") : tr("평가를 저장했습니다. 다음 강화 학습에 쓰입니다.", "Rating saved. Quillhat will learn from it in its next reinforcement training."));
+          saveChats();
+        } catch {
+          t.good = before;
+          show();
+          hint(tr("평가를 저장하지 못했습니다. ./ai serve 가 실행 중인지 확인하세요.", "The rating could not be saved. Check that ./ai serve is running."), true);
+        }
+      };
+      row.append(b);
+    }
+    show();
+    return row;
+  }
+
+  const titleOf = text => text.length > 60 ? text.slice(0, 60) + "…" : text;
+  // With `at`, the question takes the place of question number `at` and of all that follows it.
+  async function ask(text, at) {
+    text = text.trim();
+    if (!text || running || !models.length) return;
+    const here = chat; // Another chat can be opened while this answer is still running.
+    const turn = { user: text, bot: "", model: current().label, source: "" };
+    const redo = at !== undefined, before = here.turns.slice(0, at);
+    if (redo) {
+      hush();
+      const all = [...$("log").children];
+      all.slice(all.findIndex(d => d.at === at)).forEach(d => d.remove());
+    } else {
+      $("text").value = "";
+      $("count").textContent = "";
+      countText();
+      grow();
+    }
+    const title = here.title;
+    if (!title || at === 0 && title === titleOf(here.turns[0]?.user || "")) here.title = titleOf(text);
+    hint();
+    bubble("user", text, "", before.length);
+    const { div, p } = bubble("bot", "", turn.model);
+    div.classList.add("wait");
+    p.append(make("i"), make("i"), make("i"));
+    p.setAttribute("aria-label", tr("생각 중", "Thinking"));
+    running = new AbortController();
+    const mine = running;
+    refresh();
+    $("log").scrollTop = $("log").scrollHeight;
+
+    const say = (message, bad) => {
+      div.classList.remove("wait");
+      p.removeAttribute("aria-label");
+      div.classList.toggle("error", !!bad);
+      p.textContent = message;
+    };
+    const on = e => {
+      const log = $("log"), atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+      if (e.name && e.name !== name) setName(e.name); // The user said it in the chat.
+      if (e.source) turn.source = e.source;
+      if (e.usage) turn.used = e.usage;
+      if (e.text) say(turn.bot += e.text);
+      if (e.notice) say(tr(e.notice, "I only understand English. Please write in English.")); // The only notice there is.
+      if (e.error) say(tr("답을 만들지 못했습니다: ", "Could not make an answer: ") + e.error, true);
+      if (atEnd) log.scrollTop = log.scrollHeight;
+    };
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: mine.signal,
+        body: JSON.stringify({
+          model: $("model").value, name, file: here.file ? here.file.text : "",
+          messages: [...before.flatMap(t => [t.user, t.bot]), text],
+        }),
+      });
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let rest = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        rest += value || "";
+        const lines = rest.split("\n");
+        rest = done ? "" : lines.pop();
+        lines.filter(l => l.trim()).forEach(l => on(JSON.parse(l)));
+        if (done) break;
+      }
+    } catch (e) {
+      if (e.name !== "AbortError") say(tr("서버와 연결이 끊겼습니다. ./ai serve 가 실행 중인지 확인하세요.", "The connection to the server was lost. Check that ./ai serve is running."), true);
+      else if (!turn.bot) say(tr("답변을 멈췄습니다.", "Answer stopped."));
+    }
+    div.classList.remove("wait");
+    if (turn.used) addUsage(turn.model, turn.used);
+    if (turn.bot) {
+      turn.name = name;
+      turn.cut = mine.signal.aborted; // Half an answer cannot be rated.
+      here.turns = [...before, turn];
+      here.at = Date.now();
+      finish(div, here, before.length);
+      if (!here.gone) {
+        chats = [here, ...chats.filter(c => c !== here)];
+        saveChats();
+      }
+    } else if (redo || !here.turns.length) {
+      here.title = title;
+    }
+    if (running === mine) running = null;
+    if (here === chat && !div.isConnected) show(here); // It was opened again in the meantime.
+    else if (here === chat && stale && turn.bot) drawLog();
+    if (redo && !turn.bot && here === chat && here.turns.length > at) {
+      const why = p.textContent;
+      show(here); // Without a new answer, the old ones stay.
+      return hint(why + tr(" 원래 대화는 그대로입니다.", " The old chat is unchanged."), true);
+    }
+    refresh();
+    if (here === chat) { $("log").scrollTop = $("log").scrollHeight; $("text").focus(); }
+  }
+
+  function setName(n) {
+    name = n.trim();
+    store.set("name", name);
+    refresh();
+  }
+
+  async function openFile(f) {
+    if (!f) return;
+    if (!/\.txt$/i.test(f.name)) return hint(tr(".txt 파일만 올릴 수 있습니다.", "Only .txt files can be uploaded."), true);
+    if (f.size > MAX_FILE) return hint(tr("파일이 너무 큽니다. 1MB 이하만 올릴 수 있습니다.", "The file is too large. The limit is 1 MB."), true);
+    const bytes = await f.arrayBuffer();
+    const marks = new Uint8Array(bytes.slice(0, 2));
+    const utf16 = marks[0] === 0xff && marks[1] === 0xfe ? "utf-16le" : marks[0] === 0xfe && marks[1] === 0xff ? "utf-16be" : "";
+    let text;
+    try { text = new TextDecoder(utf16 || "utf-8", { fatal: true }).decode(bytes); }
+    catch { text = new TextDecoder("euc-kr").decode(bytes); }
+    if (!text.trim()) return hint(tr("빈 파일입니다.", "The file is empty."), true);
+    chat.file = { name: f.name, text };
+    if (chat.turns.length) saveChats();
+    const letters = text.match(/\p{L}/gu) || [], foreign = letters.filter(c => c > "\u024f").length;
+    if (foreign * 2 > letters.length) hint(tr("영어가 아닌 파일이라 제대로 답하지 못할 수 있습니다.", "This file is not in English, so the answers may be poor."), true);
+    else hint(tr("파일을 읽었습니다. 내용에 대해 물어보세요.", "The file is ready. Ask about it."));
+    refresh();
+    $("text").focus();
+  }
+
+  function grow() {
+    $("text").style.height = "auto";
+    $("text").style.height = $("text").scrollHeight + "px";
+  }
+
+  const actions = {
+    file: () => $("input").click(),
+    usage: () => open("usage"),
+    settings: () => open("settings"),
+    name: () => { $("name").value = name; $("namebox").showModal(); $("name").select(); },
+  };
+  document.querySelectorAll("[data-set]").forEach(s => s.onclick = e => { if (e.target.value) { choose[s.dataset.set](e.target.value); drawSettings(); } });
+  $("setname").onchange = () => { setName($("setname").value); toast(name ? tr(`이제 ${name}님이라고 부릅니다`, `Quillhat will call you ${name}`) : tr("이름을 지웠습니다", "Name removed")); };
+  $("setname").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) $("setname").blur(); };
+  $("voice").onchange = () => store.set("voice", $("voice").value);
+  $("export").onclick = exportChats;
+  $("clear").onclick = deleteAll;
+  document.querySelectorAll("[data-do]").forEach(b => b.onclick = () => { $("account").hidePopover(); actions[b.dataset.do](); });
+  $("calc").oninput = calculate;
+  addEventListener("hashchange", showView);
+  $("nameform").onsubmit = () => setName($("name").value);
+  $("rename").onclick = () => { $("chatmenu").hidePopover(); renameChat(picked); };
+  $("delete").onclick = () => { $("chatmenu").hidePopover(); deleteChat(picked); };
+  $("notitle").onclick = () => $("titlebox").close();
+  $("chats").onscroll = () => $("chatmenu").hidePopover();
+  addEventListener("pagehide", hush);
+  // The browser loads the list the first time it is asked.
+  window.speechSynthesis?.getVoices();
+  window.speechSynthesis?.addEventListener("voiceschanged", () => { if (view() === "settings" && !speaking) drawSettings(); });
+  $("cancel").onclick = () => $("namebox").close();
+  $("form").onsubmit = e => { e.preventDefault(); running ? running.abort() : ask($("text").value); };
+  $("text").oninput = () => { grow(); refresh(); countText(); };
+  $("text").onkeydown = e => {
+    // isComposing: Enter that only finishes a Korean syllable must not send.
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!running) ask($("text").value); }
+  };
+  $("form").querySelector(".box").onclick = e => { if (!e.target.closest("button, select")) $("text").focus(); };
+  $("input").onchange = e => { openFile(e.target.files[0]); e.target.value = ""; };
+  $("unfile").onclick = () => { chat.file = null; if (chat.turns.length) saveChats(); hint(); refresh(); };
+  $("model").onchange = () => { store.set("model", $("model").value); refresh(); };
+  $("new").onclick = () => show(fresh());
+  $("more").onclick = () => { tips = (tips + 1) % TIPS.length; refresh(); };
+  const toggle = closed => { document.body.classList.toggle("closed", closed); if (innerWidth > 760) store.set("closed", closed); refresh(); };
+  $("close").onclick = $("shade").onclick = () => toggle(true);
+  $("menu").onclick = () => toggle(false);
+
+  let depth = 0;
+  const hasFile = e => [...e.dataTransfer.types].includes("Files");
+  addEventListener("dragenter", e => { if (hasFile(e)) { depth++; $("drop").hidden = false; } });
+  addEventListener("dragleave", e => { if (hasFile(e) && --depth <= 0) { depth = 0; $("drop").hidden = true; } });
+  addEventListener("dragover", e => { if (hasFile(e)) e.preventDefault(); });
+  addEventListener("drop", e => {
+    if (!hasFile(e)) return;
+    e.preventDefault();
+    depth = 0;
+    $("drop").hidden = true;
+    openFile(e.dataTransfer.files[0]);
+  });
+
+  document.body.classList.toggle("closed", innerWidth <= 760 || store.get("closed", false));
+  readSize();
+  drawWords();
+  addEventListener("storage", e => { if (e.key === "wizard.lang") setLang(savedLang()); }); // Changed in another tab.
+  hint();
+  showView();
+  loadModels();
+  // A model that is being trained shows up without a reload.
+  setInterval(() => { if (!running && !document.hidden) { loadModels(); if (view() === "usage") drawUsage(); } }, 15000);
+  $("text").focus();
+}
+</script>
+</body>
+</html>

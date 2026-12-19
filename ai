@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds the program when its code changed, then runs it.
-#   ./ai prepare    ./ai train    ./ai reinforce    ./ai chat    ./ai --help
+#   ./ai prepare    ./ai train    ./ai reinforce    ./ai serve    ./ai --help
 set -e
 cd "${0:A:h}"
 [[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"

@@ -1,8 +1,10 @@
-//! Ratings of answers in `data/feedback.jsonl`, and example answers in `data/lessons.jsonl`.
-//! `reinforce` uses both. Neither file is part of this repository.
+//! The ratings that the user gives on the chat page. They stay on this computer, in
+//! `data/feedback.jsonl`, and are used by `reinforce`.
 
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::Path;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -17,6 +19,15 @@ pub struct Rating {
     pub answer: String,
     /// None takes an earlier rating back.
     pub good: Option<bool>,
+}
+
+pub fn add(path: &Path, r: &Rating) -> Result<()> {
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .with_context(|| format!("cannot write {}", path.display()))?;
+    Ok(file.write_all(format!("{}\n", serde_json::to_string(r)?).as_bytes())?)
 }
 
 /// All ratings that still count. The last one for the same answer wins.
@@ -50,18 +61,6 @@ pub fn lessons(path: &Path) -> Vec<Lesson> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anyhow::{Context, Result};
-    use std::fs::OpenOptions;
-    use std::io::Write;
-
-    fn add(path: &Path, r: &Rating) -> Result<()> {
-        let mut file = OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(path)
-            .with_context(|| format!("cannot write {}", path.display()))?;
-        Ok(file.write_all(format!("{}\n", serde_json::to_string(r)?).as_bytes())?)
-    }
 
     #[test]
     fn the_last_rating_counts() {

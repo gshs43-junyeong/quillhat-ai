@@ -446,7 +446,7 @@ pub fn reinforce(o: &Options, dev: &Device) -> Result<()> {
         part.iter_mut().zip(before).for_each(|(r, b)| r.before = b);
     }
     let liked = rated.iter().filter(|r| r.sign > 0.0).count();
-    println!("Your ratings: {liked} good, {} bad", rated.len() - liked);
+    println!("Your ratings from the chat page: {liked} good, {} bad", rated.len() - liked);
 
     let (exam_lessons, lessons): (Vec<Lesson>, Vec<Lesson>) =
         feedback::lessons(&o.data.join("lessons.jsonl")).into_iter().partition(|l| l.test);

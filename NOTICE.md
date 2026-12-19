@@ -6,7 +6,7 @@ This page says what you may do with each part of this repository. It is a summar
 
 | Part | Licence | Use, also commercial | Change and share | What you must do |
 |---|---|---|---|---|
-| Code (`src`, `ai`, `Cargo.*`), `intro.html`, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the licence text |
+| Code (`src`, `ai`, `Quillhat.command`, `Cargo.*`), `index.html`, `intro.html`, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the licence text |
 | Model (`models/wizard-v1.0-flash`) | [MIT](LICENSE) | Yes, see the note below | Yes | Keep the copyright notice and the licence text |
 | Dictionary (`data/dictionary.txt`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the WordNet licence | Yes | Yes | Name both sources, say what you changed, and keep [`data/dictionary-license.txt`](data/dictionary-license.txt). Do not use the name of Princeton in advertising |
 | Training data | Not in this repository | – | – | Get it from its source, under the licence given there |
@@ -33,4 +33,4 @@ The basic chats in `src/starter_chats.txt` and the example answers for reinforce
 
 ## Use of Claude
 
-The code, the intro site, the documents and the example chats were made with [Claude](https://claude.com), an AI by Anthropic. A person decided what to build, and both tried out and rated the model. Claude takes no part when you chat with Wizard v1.0 flash.
+The code, the chat page, the intro site, the documents and the example chats were made with [Claude](https://claude.com), an AI by Anthropic. A person decided what to build, and both tried out and rated the model. Claude takes no part when you chat with Wizard v1.0 flash.
