@@ -69,6 +69,8 @@ Its [page on the intro site](https://quillhat-ai.pages.dev/#model) shows real an
 
 [NOTICE.md](NOTICE.md) lists every source and what was changed.
 
-## Made with Claude
+## AI disclosure
 
-The code, the chat page, the intro site, the documents and the example chats were made with [Claude](https://claude.com), an AI by Anthropic. A person decided what to build, and both tried out and rated the model. Claude takes no part when you chat.
+This project was made with the help of AI. [Claude](https://claude.com), an AI by Anthropic, was used for the code, the chat page, the intro site, the documents and the example chats used in training. A person decided what to build, and both tried out and rated the model.
+
+Much of the other training text was also written by AI models, as listed in [NOTICE.md](NOTICE.md). When you chat, the answers come only from Wizard v1.0 flash and the program on your Mac. No other AI takes part.

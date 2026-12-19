@@ -31,6 +31,6 @@ A shortened version of [Open English WordNet 2026](https://en-word.net), © the 
 
 The basic chats in `src/starter_chats.txt` and the example answers for reinforcement learning were made for this project with the help of Claude.
 
-## Use of Claude
+## AI disclosure
 
 The code, the chat page, the intro site, the documents and the example chats were made with [Claude](https://claude.com), an AI by Anthropic. A person decided what to build, and both tried out and rated the model. Claude takes no part when you chat with Wizard v1.0 flash.
