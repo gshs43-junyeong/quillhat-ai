@@ -67,6 +67,8 @@ To chat in the terminal instead, run `./quillhat chat` in the downloaded folder,
 
 Its [page on the intro site](https://quillhat-ai.pages.dev/#model) shows real answers, every training step, exam results and typical mistakes.
 
+The model files are also on [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-flash).
+
 ## License
 
 | Part | License | Commercial use | Change and share | What you must do |
