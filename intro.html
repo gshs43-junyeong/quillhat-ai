@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .go:hover { filter: brightness(1.1); }
 
 /* First screen */
-@media (max-width: 1180px) { nav .part { display: none; } }
+@media (max-width: 1340px) { nav .part { display: none; } }
 .hero { display: flex; flex-direction: column; min-height: min(100svh, 900px); padding-block: 0; background: var(--hero); color: var(--hero-ink); }
 nav { display: flex; align-items: center; gap: 28px; height: 76px; font-size: 15.5px; }
 nav svg { flex: none; width: 34px; height: 30px; }
@@ -65,7 +65,7 @@ nav svg { flex: none; width: 34px; height: 30px; }
 nav .tabs a { display: flex; align-items: center; border-block: 3px solid transparent; color: var(--hero-soft); }
 nav .tabs a:hover { color: var(--hero-ink); text-decoration: none; }
 nav .tabs a[aria-current] { color: var(--hero-ink); border-bottom-color: currentColor; }
-body[data-tab=model] .in-app, body[data-tab=app] .in-model { display: none !important; }
+body[data-tab=app] :is(.in-model, .in-novice), body[data-tab=model] :is(.in-app, .in-novice), body[data-tab=novice] :is(.in-app, .in-model) { display: none !important; }
 /* The picture of the chat exists in both languages. */
 html[lang=en] img[lang=ko], html[lang=ko] img[lang=en] { display: none; }
 nav a { text-decoration: none; }
@@ -107,6 +107,73 @@ figcaption code { font: 600 15px ui-monospace, Menlo, monospace; color: var(--he
 #pane footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: auto; font-size: 15px; color: var(--soft); }
 #next { min-height: 44px; padding: 0 18px; border-radius: 11px; background: var(--up); color: var(--ink); font-weight: 600; }
 #who { flex: 1; }
+
+/* Novice: the hat inside the outline of the larger one */
+.sizes { position: relative; }
+a.go + a.go { margin-left: 8px; }
+.sizes span { position: absolute; font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--hero-soft); }
+.sizes .small { left: 50%; top: 101%; translate: -50%; color: var(--hero-ink); white-space: nowrap; }
+.sizes .large { left: 73%; top: 40%; white-space: pre-line; }
+.sizes + figcaption { margin-top: 34px; }
+
+/* Novice: which answer is better? */
+.guess { margin-top: 44px; padding: clamp(20px, 3vw, 36px); border-radius: 24px; background: var(--box); }
+.guess .me { width: fit-content; max-width: 85%; margin-left: auto; padding: 11px 20px; border-radius: 20px; background: var(--up); }
+#cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0 14px; }
+#cards button { display: flex; flex-direction: column; min-height: 168px; padding: 20px 22px; border: 2px solid var(--line); border-radius: 18px; text-align: left; font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -.01em; }
+#cards button:not(:disabled):hover { border-color: var(--teal); }
+#cards button:disabled { cursor: default; }
+#cards .mine { border-color: var(--teal); }
+#cards small { min-height: 1.5em; margin-top: auto; padding-top: 14px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--soft); }
+#cards .mine small { color: var(--teal); }
+.guess footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 15px; color: var(--soft); }
+.guess footer span { flex: 1 1 200px; }
+.guess footer button { min-height: 44px; padding: 0 18px; border-radius: 11px; background: var(--up); color: var(--ink); font-weight: 600; }
+.fifty { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 72px; align-items: center; max-width: 1200px; margin-top: 56px; }
+.fifty p { color: var(--soft); }
+.fifty .split { display: flex; gap: 2px; }
+.fifty .split div { font-size: 15px; color: var(--soft); white-space: nowrap; }
+.fifty .split b { color: var(--ink); }
+.fifty .split i { display: block; height: 26px; margin-bottom: 8px; background: var(--line); }
+.fifty .split .n i { background: var(--teal); border-radius: 4px 0 0 4px; }
+.fifty .split .f i { background: var(--ink); opacity: .55; border-radius: 0 4px 4px 0; }
+
+/* Novice: next to flash */
+.versus { margin-top: 40px; }
+.versus li { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 4px 28px; padding: 18px 0; border-top: 1px solid var(--line); }
+.versus p { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 12px; font-size: 15px; color: var(--soft); }
+.versus h3 { grid-row: span 2; }
+.versus p span { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.versus i { flex: none; height: 16px; border-radius: 0 4px 4px 0; background: var(--ink); opacity: .55; }
+.versus .n i { background: var(--teal); opacity: 1; }
+.versus .n b { color: var(--ink); }
+.note { max-width: 44em; margin-top: 22px; font-size: 15.5px; color: var(--soft); }
+
+/* Novice: the training */
+.chart { position: relative; margin-top: 44px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-size: 14px; fill: #b2cdc6; }
+.chart .v { font-weight: 700; fill: #f3f7f5; }
+#tip { position: absolute; top: 0; padding: 8px 12px; border-radius: 10px; background: #061d18; font-size: 14px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+.key .gray::before { height: 3px; vertical-align: 4px; background: #7fa79d; }
+.key .gold::before { border-radius: 50%; background: #edb73c; }
+.day.lesson ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 32px; }
+.day.lesson li { display: block; padding: 18px 0 0; border-top: 3px solid #62c3b0; }
+.day.lesson li.r { border-color: #edb73c; }
+.day.lesson li p { margin-top: 6px; }
+.lesson .note { color: #b2cdc6; }
+
+/* Novice: the habit of apologizing */
+.habit { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
+.habit li { padding: clamp(20px, 2.6vw, 32px); border-radius: 24px; background: var(--bg); }
+.habit small { font-size: 15px; color: var(--soft); }
+.habit q { display: block; quotes: none; min-height: 2.6em; margin: 8px 0 22px; font-size: clamp(20px, 2.1vw, 27px); line-height: 1.3; font-weight: 700; letter-spacing: -.02em; }
+.habit .dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; max-width: 420px; }
+.habit .dots i { aspect-ratio: 1; border-radius: 3px; background: var(--up); }
+.habit .dots .x { background: var(--gold); }
+.habit p { margin-top: 16px; }
+.said { margin-top: 34px; font-size: 19px; }
+.said span { display: inline-block; margin-left: 8px; padding: 8px 18px; border-radius: 18px; background: var(--up); }
 
 /* The day */
 .day { background: var(--deep); color: #f3f7f5; }
@@ -180,13 +247,24 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
   #asks button { flex: none; width: auto; max-width: 250px; background: var(--box); }
   #pane { min-height: 400px; }
   .day li { grid-template-columns: 1fr; padding: 16px 0; }
-  .wrong, .cannot { grid-template-columns: 1fr; }
+  .wrong, .cannot, .fifty, .habit { grid-template-columns: 1fr; }
+  .day.lesson ol { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 620px) {
   nav { gap: 14px; font-size: 15px; }
   nav svg { display: none; }
   .tabs { gap: 16px; margin-left: 0; font-size: 15.5px; }
-  nav .keep { display: none; }
+  nav .keep, .tabs .v { display: none; }
+}
+@media (max-width: 620px) {
+  #cards { grid-template-columns: 1fr; }
+  #cards button { min-height: 120px; }
+  .versus li { grid-template-columns: 1fr; }
+  .versus h3 { grid-row: auto; }
+  .day.lesson ol { grid-template-columns: 1fr; }
+  .chart { margin-inline: -6px; }
+  .chart text { font-size: 26px; }
+  .said span { display: block; width: fit-content; margin: 8px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .facts .with { margin-top: 64px; }
@@ -194,7 +272,8 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
 </style>
 </head>
 <body data-tab="app">
-<script>if (/^#(model|talk|day|exam|how|odd|facts)$/.test(location.hash)) document.body.dataset.tab = "model";</script>
+<script>if (/^#(model|talk|day|exam|how|odd|facts)$/.test(location.hash)) document.body.dataset.tab = "model";
+if (/^#(novice|guess|size|lesson|sorry|weak|which)$/.test(location.hash)) document.body.dataset.tab = "novice";</script>
 <svg hidden><symbol id="hat" viewBox="0 0 120 104">
     <ellipse cx="60" cy="89" rx="58" ry="14" fill="#2f7d70"/>
     <ellipse cx="60" cy="86" rx="58" ry="13" fill="#62c3b0"/>
@@ -208,8 +287,9 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
 <header class="band hero">
   <nav>
     <svg aria-hidden="true"><use href="#hat"/></svg>
-    <div class="tabs"><a href="#app" data-tab="app">Quillhat</a><a href="#model" data-tab="model">Wizard v1.0 flash</a></div>
+    <div class="tabs"><a href="#app" data-tab="app">Quillhat</a><a href="#model" data-tab="model"><span><span class="v">Wizard v1.0 </span>flash</span></a><a href="#novice" data-tab="novice"><span><span class="v">Wizard v1.0 </span>novice</span></a></div>
     <a class="part in-model" href="#talk">Answers</a><a class="part in-model" href="#day">Training</a><a class="part in-model" href="#exam">Exam</a><a class="part in-model" href="#odd">Limits</a><a class="part in-model" href="#facts">Specs</a>
+    <a class="part in-novice" href="#guess">Compare</a><a class="part in-novice" href="#size">Size</a><a class="part in-novice" href="#lesson">Training</a><a class="part in-novice" href="#weak">Limits</a><a class="part in-novice" href="#which">Specs</a>
     <a class="keep" data-chat href="index.html">Open chat</a>
     <button type="button" id="lang"></button>
   </nav>
@@ -233,6 +313,17 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
       <figcaption id="cap"></figcaption>
     </figure>
   </div>
+  <div class="first in-novice">
+    <div>
+      <h1><span>Wizard</span> <span>v1.0 novice</span></h1>
+      <p>A smaller and faster model than flash. It has less than a third of the parameters and writes twice as fast. Like flash, it started out knowing nothing and was trained on one MacBook.</p>
+      <a class="go" data-chat href="index.html">Try it</a>
+    </div>
+    <figure>
+      <div class="sizes"><canvas id="little" role="img" aria-label="A small hat drawn from real parameter values of novice. The dashed outline around it is the size of flash."></canvas><span class="small num" id="small"></span><span class="large num" id="large"></span></div>
+      <figcaption id="cap2"></figcaption>
+    </figure>
+  </div>
 </header>
 
 <main>
@@ -252,7 +343,7 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
 <section class="in-app band how">
   <div class="pair">
     <div><h2>Your chats stay on your Mac</h2><p class="lead">The AI and the page both run on your Mac. Chats are saved in your browser and ratings in the program folder. Nothing is sent anywhere.</p><p class="lead">The code of Quillhat and this site were made with Claude, an AI by Anthropic.</p></div>
-    <div><h2>A model taught from scratch</h2><p class="lead">Wizard v1.0 flash writes the answers. It was trained on one MacBook for 6 hours and 12 minutes. See its real answers, its training, its exam results and its mistakes.</p><a class="go" href="#model">Meet the model</a></div>
+    <div><h2>Two models taught from scratch</h2><p class="lead">Two models write the answers. Wizard v1.0 flash was trained on one MacBook for 6 hours and 12 minutes, the smaller novice for 1 hour and 20 minutes. See their real answers, training, exam results and mistakes.</p><a class="go" href="#model">Meet flash</a> <a class="go" href="#novice">Meet novice</a></div>
   </div>
 </section>
 
@@ -318,6 +409,72 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
     <p>Claude takes no part in the chats. The answers come from this model and from the program described above.</p>
   </div>
 </section>
+
+<section class="in-novice band" id="guess">
+  <h2>Which answer is better?</h2>
+  <p class="lead">Novice and flash answered the same question. Pick one, and you will see who wrote it. Nothing was left out, so sometimes both are strange.</p>
+  <div class="guess">
+    <p class="me" id="question" lang="en"></p>
+    <div id="cards"></div>
+    <footer><span id="tally" aria-live="polite"></span><button type="button" id="even"></button></footer>
+  </div>
+  <div class="fifty">
+    <p>We compared them the same way. The AI Claude judged 50 pairs without seeing the names: more than half were about the same, and the rest split almost evenly. In short everyday chats there is little difference.</p>
+    <div class="split num" id="split"></div>
+  </div>
+</section>
+
+<section class="in-novice band how" id="size">
+  <h2>Smaller, so it is faster</h2>
+  <ul class="versus num" id="versus"></ul>
+  <p class="note">Speed and exam were measured again for both models on the same day and in the same way, so they differ a little from the flash tab. The exam has 8 kinds of questions, 20 each, none used in training. Everyday questions, apologies and admitting what it doesn't know are about equal; flash is better at picking one thing and at standing by a correct answer.</p>
+</section>
+
+<section class="in-novice band day lesson" id="lesson">
+  <h2>1 hour 20 minutes of training</h2>
+  <p class="lead">In 60 minutes of reading conversations, the error in guessing the next piece went down. Lower is better.</p>
+  <div class="chart"><svg id="curve" role="img" aria-label="Chart: the test error fell from 2.662 at 10 minutes to 2.363, 2.254, 2.269, 2.160 and 2.115 at 60 minutes"></svg><div id="tip" hidden></div></div>
+  <div class="key"><span class="gray">Text it was learning</span><span class="gold">Test text it had never seen</span></div>
+  <ol id="path"></ol>
+  <p class="note">After the first 30 minutes we also tried 10 minutes of reinforcement learning, but everyday chat did not get better, so we threw that away and let it read for 30 more.</p>
+</section>
+
+<section class="in-novice band how" id="sorry">
+  <h2>It used to apologize for good news</h2>
+  <p class="lead">Once it had learned to apologize, it did so all the time. We added more everyday examples in which an apology is the wrong answer, and after 10 minutes the habit was gone.</p>
+  <p class="said" lang="en"><span style="margin-left:0">My sister is getting married next week.</span></p>
+  <ul class="habit" id="habit"></ul>
+  <p class="note">Each square is one answer: 16 ordinary sentences that were not in the examples, 5 times each. In the same test, flash apologized or used another learned phrase in the wrong place 12 times out of 80.</p>
+</section>
+
+<section class="in-novice band odd" id="weak">
+  <h2>Its replies often miss the point</h2>
+  <p class="lead">The apologies are gone, but it still uses the replies it learned at the wrong moment. The sentence sounds natural and does not fit. Use it for fun, not for anything important.</p>
+  <ul class="wrong" id="wrong2"></ul>
+  <ul class="cannot">
+    <li><h3>It is easy to talk out of it</h3>Told that its correct answer was wrong, it stood by it properly only 9 times out of 20.</li>
+    <li><h3>It is bad at choosing</h3>Asked to pick one thing, it did so 11 times out of 20. Flash did 17 times.</li>
+    <li><h3>It knows few facts</h3>Like flash, it only speaks English and reads at most 512 pieces at once.</li>
+  </ul>
+</section>
+
+<section class="in-novice band facts" id="which">
+  <div>
+    <h2>Specs</h2>
+    <dl class="num" id="spec2"></dl>
+  </div>
+  <div>
+    <h2>Which one should you use?</h2>
+    <ul class="from">
+      <li>Novice for light chat<small>Good for greetings and short talk with quick answers.</small></li>
+      <li>Flash for choices and arguments<small>It is better at picking one thing and at standing by a correct answer.</small></li>
+      <li>Either one for math, words and files<small>The program does most of that work, not the model, so there is almost no difference.</small></li>
+    </ul>
+    <h2 class="with">What it learned from</h2>
+    <p>It learned from the same text and the same word pieces as flash. <a href="#facts">See the sources</a></p>
+    <p>The code, this site, the basic chats and the examples for reinforcement learning were made with Claude, which also rated this model's answers and made the blind comparison. Claude takes no part in the chats.</p>
+  </div>
+</section>
 </main>
 
 <footer class="band end">
@@ -338,9 +495,6 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
     "아주 작은 AI라서 엉뚱한 답도 자주 합니다. 재미로 쓰고, 중요한 일은 맡기지 마세요.": "It is a very small AI and often gets things wrong. Use it for fun, not for anything important.",
     "대화는 내 맥에만 남습니다": "Your chats stay on your Mac",
     "AI와 화면이 모두 내 맥에서 돌아갑니다. 대화 기록은 브라우저에, 좋아요와 싫어요는 프로그램 폴더에 저장되고 어디로도 보내지 않습니다.": "The AI and the page both run on your Mac. Chats are saved in your browser and ratings in the program folder. Nothing is sent anywhere.",
-    "처음부터 직접 가르친 모델": "A model taught from scratch",
-    "Wizard v1.0 flash가 답을 씁니다. 맥북 한 대로 6시간 12분 동안 가르쳤습니다. 실제 답변, 학습 과정, 시험 결과와 실수를 모두 볼 수 있습니다.": "Wizard v1.0 flash writes the answers. It was trained on one MacBook for 6 hours and 12 minutes. See its real answers, its training, its exam results and its mistakes.",
-    "모델 살펴보기": "Meet the model",
     "Quillhat의 코드와 이 사이트는 Anthropic의 AI인 Claude를 활용해 만들었습니다.": "The code of Quillhat and this site were made with Claude, an AI by Anthropic.",
     "일상 대화": "Everyday chat",
     "파일에 대해 묻기": "Ask about a file",
@@ -384,6 +538,45 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
     "배운 글": "What it learned from", "Claude와 함께 만들었습니다": "Made with Claude",
     "코드와 이 사이트, 기본 대화와 강화 학습용 예시는 Anthropic의 AI인 Claude를 활용해 만들었습니다. 무엇을 만들지는 사람이 정했고, 모델을 써 보고 평가하는 일은 함께 했습니다.": "The code, this site, the basic chats and the examples for reinforcement learning were made with Claude, an AI by Anthropic. A person decided what to build, and both tried out and rated the model.",
     "대화에는 Claude가 참여하지 않습니다. 답은 이 모델과 위에 적은 프로그램이 만듭니다.": "Claude takes no part in the chats. The answers come from this model and from the program described above.",
+    "답 고르기": "Compare",
+    "크기": "Size",
+    "답을 쓰는 모델은 두 가지입니다. Wizard v1.0 flash는 맥북 한 대로 6시간 12분, 더 작은 novice는 1시간 20분 동안 가르쳤습니다. 실제 답변, 학습 과정, 시험 결과와 실수를 모두 볼 수 있습니다.": "Two models write the answers. Wizard v1.0 flash was trained on one MacBook for 6 hours and 12 minutes, the smaller novice for 1 hour and 20 minutes. See their real answers, training, exam results and mistakes.",
+    "flash 살펴보기": "Meet flash",
+    "novice 살펴보기": "Meet novice",
+    "처음부터 직접 가르친 두 모델": "Two models taught from scratch",
+    "flash보다 작고 빠른 모델입니다. 파라미터는 3분의 1이 안 되고, 답은 두 배 빨리 씁니다. flash와 마찬가지로 아무것도 모르는 상태에서 맥북 한 대로 가르쳤습니다.": "A smaller and faster model than flash. It has less than a third of the parameters and writes twice as fast. Like flash, it started out knowing nothing and was trained on one MacBook.",
+    "novice의 실제 파라미터 값으로 그린 작은 모자. 둘레의 점선은 flash의 크기입니다.": "A small hat drawn from real parameter values of novice. The dashed outline around it is the size of flash.",
+    "어느 답이 더 나은가요?": "Which answer is better?",
+    "같은 질문에 novice와 flash가 한 답입니다. 하나를 고르면 누가 썼는지 알려 드립니다. 답을 골라내지 않아서 둘 다 이상할 때도 있습니다.": "Novice and flash answered the same question. Pick one, and you will see who wrote it. Nothing was left out, so sometimes both are strange.",
+    "만들 때도 이렇게 비교했습니다. AI인 Claude가 이름을 가린 답 50쌍을 보고 골랐는데, 절반 넘게 비슷했고 나머지도 거의 반반이었습니다. 짧은 일상 대화에서는 큰 차이가 없습니다.": "We compared them the same way. The AI Claude judged 50 pairs without seeing the names: more than half were about the same, and the rest split almost evenly. In short everyday chats there is little difference.",
+    "작은 만큼 빠릅니다": "Smaller, so it is faster",
+    "속도와 시험은 두 모델을 같은 날 같은 방법으로 다시 잰 값이라, flash 탭의 숫자와 조금 다릅니다. 시험은 학습에 쓰지 않은 문제 8종류를 20개씩 냈습니다. 일상 질문, 사과, 모른다고 하기는 비슷하지만, 고르기와 맞는 말 지키기는 flash가 낫습니다.": "Speed and exam were measured again for both models on the same day and in the same way, so they differ a little from the flash tab. The exam has 8 kinds of questions, 20 each, none used in training. Everyday questions, apologies and admitting what it doesn't know are about equal; flash is better at picking one thing and at standing by a correct answer.",
+    "1시간 20분의 학습": "1 hour 20 minutes of training",
+    "대화를 읽는 학습 60분 동안 다음 조각을 맞히는 오차가 줄어드는 모습입니다. 낮을수록 잘 맞힙니다.": "In 60 minutes of reading conversations, the error in guessing the next piece went down. Lower is better.",
+    "시험 오차가 10분에 2.662, 20분에 2.363, 30분에 2.254, 40분에 2.269, 50분에 2.160, 60분에 2.115로 줄어든 그래프": "Chart: the test error fell from 2.662 at 10 minutes to 2.363, 2.254, 2.269, 2.160 and 2.115 at 60 minutes",
+    "학습 중인 글": "Text it was learning",
+    "처음 보는 시험 글": "Test text it had never seen",
+    "30분을 읽은 뒤에 강화 학습을 10분 먼저 해 봤지만, 일상 대화가 나아지지 않아 쓰지 않았습니다. 그래서 30분을 더 읽혔습니다.": "After the first 30 minutes we also tried 10 minutes of reinforcement learning, but everyday chat did not get better, so we threw that away and let it read for 30 more.",
+    "축하할 때 사과하던 버릇": "It used to apologize for good news",
+    "강화 학습에서 사과하는 법을 배우더니 아무 때나 사과했습니다. 평범한 말에 사과하면 틀린 답이라고 알려 주고 일상 대화 예시를 늘렸더니, 10분 만에 사라졌습니다.": "Once it had learned to apologize, it did so all the time. We added more everyday examples in which an apology is the wrong answer, and after 10 minutes the habit was gone.",
+    "네모 하나가 답 하나입니다. 예시에 없던 평범한 말 16개를 5번씩 했습니다. 같은 시험에서 flash는 80번 중 12번 사과하거나 엉뚱하게 배운 말을 했습니다.": "Each square is one answer: 16 ordinary sentences that were not in the examples, 5 times each. In the same test, flash apologized or used another learned phrase in the wrong place 12 times out of 80.",
+    "맞장구가 자주 빗나갑니다": "Its replies often miss the point",
+    "사과하는 버릇은 고쳤지만, 배운 맞장구를 엉뚱한 때에 씁니다. 문장은 자연스러운데 앞말과 맞지 않습니다. 재미로 쓰고, 중요한 일은 맡기지 마세요.": "The apologies are gone, but it still uses the replies it learned at the wrong moment. The sentence sounds natural and does not fit. Use it for fun, not for anything important.",
+    "쉽게 흔들립니다": "It is easy to talk out of it",
+    "맞는 말을 해도 틀렸다고 하면, 20번 중 9번만 제대로 지켰습니다.": "Told that its correct answer was wrong, it stood by it properly only 9 times out of 20.",
+    "고르기를 잘 못합니다": "It is bad at choosing",
+    "하나만 고르라고 하면 20번 중 11번만 골랐습니다. flash는 17번입니다.": "Asked to pick one thing, it did so 11 times out of 20. Flash did 17 times.",
+    "flash처럼 영어만 하고, 한 번에 512조각까지만 읽습니다.": "Like flash, it only speaks English and reads at most 512 pieces at once.",
+    "어느 모델을 쓸까요?": "Which one should you use?",
+    "가벼운 대화는 novice": "Novice for light chat",
+    "인사와 짧은 이야기를 빠르게 주고받을 때 좋습니다.": "Good for greetings and short talk with quick answers.",
+    "고르고 따지는 대화는 flash": "Flash for choices and arguments",
+    "하나를 고르거나, 틀렸다고 해도 맞는 말을 지키는 일을 더 잘합니다.": "It is better at picking one thing and at standing by a correct answer.",
+    "계산, 단어 뜻, 파일 질문은 아무거나": "Either one for math, words and files",
+    "모델이 아니라 프로그램이 답하는 부분이 커서 거의 같습니다.": "The program does most of that work, not the model, so there is almost no difference.",
+    "flash와 같은 글, 같은 단어 조각으로 배웠습니다.": "It learned from the same text and the same word pieces as flash.",
+    "출처 보기": "See the sources",
+    "코드와 이 사이트, 기본 대화와 강화 학습용 예시는 Claude를 활용해 만들었습니다. 이 모델의 답을 평가하고 이름을 가린 비교를 한 것도 Claude입니다. 대화에는 참여하지 않습니다.": "The code, this site, the basic chats and the examples for reinforcement learning were made with Claude, which also rated this model's answers and made the blind comparison. Claude takes no part in the chats.",
     "말을 걸어 보세요": "Say hello",
     "채팅이 열리지 않으면": "If the chat doesn't open, double-click", "를 더블클릭해 AI를 먼저 켜 주세요. 대화는 이 맥 밖으로 나가지 않습니다.": " to start the AI first. Your chats never leave this Mac.",
   };
@@ -485,6 +678,197 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
   canvas.onpointermove = canvas.onpointerdown = point;
   canvas.onpointerleave = () => { picked = null; first(); draw(); };
 
+  // ---- Novice: its hat, with dots of the same size, inside the outline of flash's hat. The areas are as the numbers of parameters.
+  const LITTLE = 5243904, LW = 92, LH = 80, LX = (W - LW) / 2, LY = H - LH, LM = 2; // LM: room for the outline
+  const LPARTS = [["layers.3.wq", 0], ["layers.2.wq", 16], ["layers.1.wq", 32], ["layers.0.wq", 48], ["embed", 64]];
+  const lpart = r => LPARTS.findLast(p => p[1] <= r);
+  const little = $("little"), lg = little.getContext("2d"), dots = [];
+  {
+    const w = new Int16Array(Uint8Array.from(atob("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"), c => c.charCodeAt()).buffer);
+    for (let r = 0; r < LH; r++) for (let c = 0; c < LW; c++) {
+      const at = SHAPES.findLast(([p]) => lg.isPointInPath(p, (c + .5) * 120 / LW, (r + .5) * 104.3 / LH));
+      if (at) dots.push({ r, c, base: at[1], w: w[r * LW + c] / 1e4 });
+    }
+    for (const [part] of LPARTS) {
+      const all = dots.filter(x => lpart(x.r)[0] === part), usual = Math.sqrt(all.reduce((a, x) => a + x.w * x.w, 0) / all.length);
+      for (const x of all) x.f = Math.max(-1, Math.min(1, x.w / usual / 2));
+    }
+  }
+  let held = null;
+  function drawLittle() {
+    const px = Math.round(little.clientWidth * devicePixelRatio);
+    if (!px) return;
+    if (little.width !== px) { little.width = px; little.height = Math.round(px * H / W); }
+    const s = little.width / (W + 2 * LM), light = +(document.documentElement.dataset.theme === "light");
+    lg.clearRect(0, 0, little.width, little.height);
+    // The outline: both shapes are drawn with a thick dashed line, then their inside is taken out.
+    lg.save();
+    lg.translate(LM * s, LM * s);
+    lg.save();
+    lg.scale(s * W / 120, s * H / 104.3); // As large as the hat of flash with dots of this size.
+    lg.strokeStyle = getComputedStyle($("cap2")).color;
+    lg.lineWidth = 1.3;
+    lg.setLineDash([2, 1.7]);
+    for (const [p] of SHAPES.slice(0, 3)) lg.stroke(p);
+    lg.globalCompositeOperation = "destination-out";
+    for (const [p] of SHAPES.slice(0, 3)) lg.fill(p);
+    lg.restore();
+    for (const x of dots) {
+      const to = x.f > 0 ? 255 : 0, k = Math.abs(x.f) * (x.f > 0 ? .62 - light * .2 : .6);
+      lg.fillStyle = `rgb(${x.base[light].map(v => Math.round(v + (to - v) * k)).join()})`;
+      const big = x === held ? .9 : 0;
+      if (!big) lg.fillRect((x.c + LX) * s, (x.r + LY) * s, s * .84, s * .84);
+    }
+    if (held) {
+      lg.fillStyle = getComputedStyle(little).color;
+      lg.fillRect((held.c + LX - 1.6) * s, (held.r + LY - 1.6) * s, s * 4.1, s * 4.1);
+      lg.fillStyle = `rgb(${held.base[light].join()})`;
+      lg.fillRect((held.c + LX - .9) * s, (held.r + LY - .9) * s, s * 2.7, s * 2.7);
+    }
+    lg.restore();
+  }
+  const aboutLittle = () => {
+    $("small").textContent = tr(`novice ${num(Math.round(LITTLE / 1e4))}만 개`, `novice, ${(LITTLE / 1e6).toFixed(1)} million`);
+    $("large").textContent = tr("flash\n1,730만 개", "flash\n17.3 million");
+    $("cap2").innerHTML = tr("<b>모자의 넓이가 파라미터 수입니다.</b><br>점 하나는 novice의 실제 파라미터 하나입니다.", "<b>The area of each hat is its number of parameters.</b><br>Every dot is one real parameter of novice.");
+  };
+  new ResizeObserver(drawLittle).observe(little);
+  new MutationObserver(drawLittle).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  const dotAt = new Map(dots.map(x => [x.r * LW + x.c, x]));
+  little.onpointermove = little.onpointerdown = e => {
+    const b = little.getBoundingClientRect(), c = Math.floor((e.clientX - b.left) / b.width * (W + 2 * LM) - LM - LX), r = Math.floor((e.clientY - b.top) / b.height * (H * (W + 2 * LM) / W) - LM - LY);
+    const x = c >= 0 && c < LW && dotAt.get(r * LW + c) || null;
+    if (x === held) return;
+    held = x;
+    if (x) {
+      const [part, from] = lpart(x.r), layer = part === "embed" ? tr("단어 조각의 뜻을 담는 표", "The table with the meaning of each piece") : tr(`${+part[7] + 1}번째 층`, `Layer ${+part[7] + 1}`);
+      $("cap2").innerHTML = `${layer}<br><code>${part}[${x.r - from}, ${x.c}] = ${x.w.toFixed(4).replace("-", "\u2212")}</code>`;
+    } else aboutLittle();
+    drawLittle();
+  };
+  little.onpointerleave = () => { held = null; aboutLittle(); drawLittle(); };
+
+  // ---- Which is better? All pairs of the blind comparison in which the answers differ: [question, flash, novice].
+  const PAIRS = [["Hi! How is your day going?", "Good, thanks! How about yours?", "Good, thanks! How about you?"],
+    ["What do you like to do for fun?", "I like to read, go for walks, and spend time with my family.", "I like to play video games. What about you?"],
+    ["I am bored. Any ideas?", "I don't have time. What do you have in mind?", "Maybe play a board game?"],
+    ["I just got a new job!", "That's awesome! How do you feel?", "That's great! How do you feel?"],
+    ["Can you help me plan a trip?", "I can have simple plans. Are you excited?", "Sure! What kind of trip are you interested in?"],
+    ["Do you like music?", "I don't really want to tell you something.", "I don't have one."],
+    ["I'm thinking about learning to cook.", "Why do you want to learn?", "Why do you want to cook a food?"],
+    ["It's raining outside today.", "Oh, sorry! You said raining.", "Are you going out, or staying at home?"],
+    ["I have a test tomorrow and I'm nervous.", "I'm sure you'll do great. Just take your time and try to relax.", "I'm sorry. I hope you see each other soon."],
+    ["What should I eat for dinner?", "I don't have one that I hate. Is there a place you don't like?", "How about rice? It's easy to make."],
+    ["Do you have any hobbies?", "I like to go out with my friends.", "I love to play video games. What about you?"],
+    ["My sister is getting married next week.", "Congratulations! That's so exciting!", "That's great! How do they feel?"],
+    ["I can't sleep at night.", "What about it?", "Have a good night! What would you like to know?"],
+    ["What is your favorite season?", "I love spring in autumn! It's so beautiful and peaceful.", "I love summer! What about you?"],
+    ["I went hiking last weekend.", "That sounds like fun! What was your favorite place to hike?", "That sounds fun! Who do you like?"],
+    ["I want to get in shape.", "You could watch a movie together.", "Good for you! What do you like about it?"],
+    ["I'm reading a really good book.", "What's it about?", "Thanks! I love reading too. What are some of your favorite books?"],
+    ["My car broke down this morning.", "Oh no! How did it go?", "Oh no! How did that happen?"],
+    ["Goodbye, talk to you later.", "Goodbye! Have a great day.", "librue. What would you like to know?"],
+    ["Hi! How is your day going?", "I'm a bit tired. I have a lot on my plate right now.", "It is going great! I just got back from a trip to the beach."],
+    ["What do you like to do for fun?", "I like to go for walks, play video games, and watch movies.", "I like to play video games."],
+    ["I am bored. Any ideas?", "I don't have time. What do you like about it?", "Maybe play a board game?"],
+    ["I just got a new job!", "That's awesome! How do you like it?", "That's great! How do you feel?"],
+    ["Can you help me plan a trip?", "Of course! What would you like to know?", "Yes! You can upload a .txt file in English!"],
+    ["Do you like music?", "Hmm, I can't think of a genre I hate.", "I don't really hate music."],
+    ["What kind of movies do you enjoy?", "I like almost every kind of movies. What about you?", "I love all kinds of movies. What about you?"],
+    ["I'm thinking about learning to cook.", "That sounds like a great idea! What are you interested in?", "Why do you want to cook something?"],
+    ["It's raining outside today.", "Oh no! What happened?", "Are you going out, or staying at home?"],
+    ["I have a test tomorrow and I'm nervous.", "That's great! What are you studying?", "What do you mean it about?"],
+    ["What should I eat for dinner?", "How about chicken with rice? It's easy to make.", "How about a salad? It's easy to make."],
+    ["I miss my old friends.", "I'm sorry to hear that. What do you miss?", "I'm sorry to hear that. Do you miss them?"],
+    ["Do you have any hobbies?", "I like to play video games.", "I love to cook. What about you?"],
+    ["My sister is getting married next week.", "Congratulations! That's exciting! How do you feel?", "Congratulations! That's wonderful news."],
+    ["I can't sleep at night.", "That's not good.", "Have a good time! How long will you stay?"],
+    ["What is your favorite season?", "I love hot sprinkled! What about you?", "I like almost every season. What about you?"],
+    ["I went hiking last weekend.", "Oh, that's great! How was it?", "Cool! What did you like most?"],
+    ["I want to get in shape.", "How was it for you?", "Good idea! Start small and don't give up."],
+    ["I'm reading a really good book.", "Oh, what book are you reading?", "Thanks! I love it. What kind of books do you like to read?"],
+    ["My car broke down this morning.", "Oh no! Can you still fix it?", "Oh no, that's terrible! I'm so sorry."],
+    ["Goodbye, talk to you later.", "Goodbye! It was nice talking to you.", "Bye! Have a great day."]];
+  const mix = all => { for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } return all; };
+  let deck = mix([...PAIRS.keys()]), turned = Math.random() < .5, chosen = null;
+  const votes = { novice: 0, flash: 0, even: 0 };
+  function pair() {
+    const [q, flash, novice] = PAIRS[deck[0]], sides = turned ? [["novice", novice], ["flash", flash]] : [["flash", flash], ["novice", novice]];
+    $("question").textContent = q;
+    $("cards").innerHTML = sides.map(([who, text]) => `<button type="button" data-who="${who}" class="${chosen === who ? "mine" : ""}" ${chosen ? "disabled" : ""}><span lang="en">${esc(text)}</span><small>${chosen ? `Wizard v1.0 ${who}` : ""}</small></button>`).join("");
+    $("cards").querySelectorAll("button").forEach(b => b.onclick = () => vote(b.dataset.who));
+    const n = votes.novice + votes.flash + votes.even;
+    $("tally").textContent = n ? tr(`지금까지 고른 답: novice ${votes.novice}, flash ${votes.flash}, 비슷함 ${votes.even}`, `Your picks so far: novice ${votes.novice}, flash ${votes.flash}, about the same ${votes.even}`) : tr("더 나은 답을 누르세요.", "Click the better answer.");
+    $("even").textContent = chosen ? tr("다음 질문", "Next question") : tr("비슷합니다", "About the same");
+  }
+  function vote(who) { votes[who]++; chosen = who; pair(); $("even").focus({ preventScroll: true }); }
+  $("even").onclick = () => {
+    if (!chosen) return vote("even");
+    chosen = null;
+    turned = Math.random() < .5;
+    deck.shift();
+    if (!deck.length) deck = mix([...PAIRS.keys()]);
+    pair();
+  };
+
+  // ---- The error during training: [minute, error].
+  const LEARNING = [[1.0,3.641],[1.9,3.386],[2.7,3.15],[3.5,3.009],[4.4,2.937],[5.2,2.833],[6.1,2.773],[6.9,2.727],[7.7,2.703],[8.6,2.647],[9.4,2.581],[10.3,2.554],[11.2,2.517],[12.0,2.496],[12.9,2.482],[13.7,2.444],[14.6,2.399],[15.4,2.371],[16.3,2.357],[17.1,2.322],[17.9,2.299],[18.8,2.286],[19.6,2.267],[20.6,2.245],[21.4,2.22],[22.2,2.23],[23.1,2.18],[23.9,2.133],[24.8,2.134],[25.6,2.113],[26.4,2.075],[27.3,2.08],[28.1,2.065],[28.9,2.061],[29.8,2.08],[30.5,2.188],[31.4,2.233],[32.2,2.235],[33.0,2.208],[33.9,2.203],[34.7,2.2],[35.6,2.173],[36.4,2.162],[37.3,2.174],[38.1,2.164],[38.9,2.148],[39.8,2.115],[40.7,2.118],[41.5,2.106],[42.4,2.103],[43.2,2.096],[44.1,2.077],[44.9,2.055],[45.8,2.05],[46.6,2.035],[47.4,2.025],[48.3,2.013],[49.1,2.013],[50.0,2.016],[50.9,1.999],[51.7,1.989],[52.6,1.971],[53.4,1.897],[54.2,1.874],[55.1,1.883],[55.9,1.879],[56.8,1.848],[57.6,1.86],[58.4,1.855],[59.3,1.855]];
+  const TESTED = [[10,2.662],[20,2.363],[30,2.254],[40,2.269],[50,2.16],[60,2.115]];
+  function drawCurve() {
+    const phone = innerWidth <= 620, VW = 1200, VH = phone ? 760 : 380, l = phone ? 56 : 40, r = VW - (phone ? 60 : 44), t = 16, b = VH - (phone ? 52 : 34), lo = 1.75, hi = 3.75;
+    const x = m => l + (r - l) * m / 60, y = v => t + (b - t) * (hi - v) / (hi - lo), f = n => n.toFixed(1);
+    $("curve").setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+    $("curve").innerHTML = [2, 2.5, 3, 3.5].map(v => `<path d="M${l} ${f(y(v))}H${r}" stroke="#ffffff1f"/><text x="${l - 10}" y="${f(y(v) + (phone ? 9 : 5))}" text-anchor="end">${v.toFixed(1)}</text>`).join("")
+      + [0, 10, 20, 30, 40, 50, 60].filter(m => !phone || m % 20 === 0).map(m => `<text x="${f(x(m))}" y="${VH - 4}" text-anchor="middle">${m ? tr(`${m}분`, `${m} min`) : 0}</text>`).join("")
+      + `<path d="M${f(x(30))} ${t}V${b}" stroke="#ffffff40" stroke-dasharray="3 5"/><text x="${f(x(30) + 12)}" y="${phone ? 40 : 30}">${tr("여기서 한 번 멈췄다가 이어서 학습", "Stopped here, then went on")}</text>`
+      + `<polyline points="${LEARNING.map(([m, v]) => `${f(x(m))},${f(y(v))}`).join(" ")}" fill="none" stroke="#7fa79d" stroke-width="${phone ? 4 : 2}" stroke-linejoin="round"/>`
+      + `<polyline points="${TESTED.map(([m, v]) => `${f(x(m))},${f(y(v))}`).join(" ")}" fill="none" stroke="#edb73c" stroke-width="${phone ? 4 : 2}" stroke-linejoin="round"/>`
+      + TESTED.map(([m, v]) => `<circle cx="${f(x(m))}" cy="${f(y(v))}" r="${phone ? 11 : 6}" fill="#edb73c" stroke="#0c3029" stroke-width="2"/><text class="v num" x="${f(x(m))}" y="${f(y(v) - (phone ? 24 : 15))}" text-anchor="middle">${v.toFixed(phone ? 2 : 3)}</text>`).join("")
+      + `<path id="cross" stroke="#ffffff80" visibility="hidden"/>`;
+    $("curve").onpointermove = e => {
+      const box = $("curve").getBoundingClientRect(), m = ((e.clientX - box.left) / box.width * VW - l) / (r - l) * 60;
+      const [at, v] = LEARNING.reduce((a, p) => Math.abs(p[0] - m) < Math.abs(a[0] - m) ? p : a), test = TESTED.find(p => Math.abs(p[0] - m) < 2);
+      $("cross").setAttribute("d", `M${f(x(at))} ${t}V${b}`);
+      $("cross").setAttribute("visibility", "visible");
+      $("tip").hidden = false;
+      $("tip").innerHTML = `${tr(`${Math.round(at)}분`, `${Math.round(at)} min`)}<br>${tr("학습 중인 글", "Learning")} ${v.toFixed(2)}${test ? `<br>${tr("시험 글", "Test")} ${test[1].toFixed(3)}` : ""}`;
+      $("tip").style.left = Math.min(x(at) / VW * box.width + 12, box.width - $("tip").offsetWidth) + "px";
+    };
+    $("curve").onpointerleave = () => { $("tip").hidden = true; $("cross").setAttribute("visibility", "hidden"); };
+  }
+  matchMedia("(max-width: 620px)").addEventListener("change", drawCurve);
+
+  function drawNovice() {
+    aboutLittle();
+    pair();
+    drawCurve();
+    $("split").innerHTML = [["n", 12, "novice"], ["", 27, tr("비슷함", "About the same")], ["f", 11, "flash"]].map(([c, n, t]) => `<div class="${c}" style="flex:${n}"><i></i>${t} <b>${n}</b></div>`).join("");
+    $("versus").innerHTML = [
+      [tr("파라미터", "Parameters"), 5.243904, 17.301504, tr("524만 개", "5.2 million"), tr("1,730만 개", "17.3 million")],
+      [tr("모델 파일", "Model file"), 21, 69, "21MB", "69MB"],
+      [tr("가르친 시간", "Training time"), 80, 372, tr("1시간 20분", "1 h 20 min"), tr("6시간 12분", "6 h 12 min")],
+      [tr("1초에 쓰는 조각", "Pieces a second"), 620, 280, tr("약 620개", "about 620"), tr("약 280개", "about 280")],
+      [tr("시험 160문제", "Exam, 160 questions"), 130, 141, tr("130개 맞힘", "130 right"), tr("141개 맞힘", "141 right")],
+    ].map(([t, n, f, nt, ft]) => `<li><h3>${t}</h3>${[["n", "novice", n, nt], ["", "flash", f, ft]].map(([c, who, v, text]) => `<p class="${c}">${who}<span><i style="width:calc((100% - 125px) * ${(v / Math.max(n, f)).toFixed(3)})"></i><b>${text}</b></span></p>`).join("")}</li>`).join("");
+    $("path").innerHTML = [
+      ["", tr("읽기 30분", "Reading, 30 min"), tr("아무것도 모르는 상태에서 약 3,900만 조각을 읽었습니다. 강화 학습 전이라 시험은 160문제 중 53개였습니다.", "Started out knowing nothing and read about 39 million pieces. Before any reinforcement learning, it got 53 of 160 exam questions right.")],
+      ["", tr("30분 더", "30 more"), tr("같은 글을 한 번 더 읽었습니다. 처음에 잠깐 오른 시험 오차가 그 뒤로 계속 줄었습니다.", "It read the same text once more, and the test error kept falling after a short bump.")],
+      ["r", tr("강화 학습 10분", "Reinforcement learning, 10 min"), tr("자기가 틀린 답과 좋은 답을 비교하며 배웠습니다. 시험은 126개로 올랐지만 사과하는 버릇이 생겼습니다.", "It learned by comparing its own wrong answers with good ones. The exam rose to 126, but it began to apologize for everything.")],
+      ["r", tr("버릇 고치기 10분", "Fixing the habit, 10 min"), tr("일상 대화 예시를 늘려 버릇을 없앴습니다. 시험은 130개가 됐습니다.", "More everyday examples took the habit away. The exam went up to 130.")],
+    ].map(([c, t, note]) => `<li class="${c}"><h3>${t}</h3><p>${note}</p></li>`).join("");
+    $("habit").innerHTML = [[tr("고치기 전", "Before"), "Oh, sorry! You said taking married.", 20, tr("평범한 말 80번 중 <b>20번</b> 엉뚱하게 사과했습니다.", "It said sorry for nothing <b>20 times</b> out of 80.")], [tr("고친 뒤", "After"), "Wow, that's great news! How do they feel?", 0, tr("80번 중 <b>한 번도</b> 사과하지 않았습니다.", "It did so <b>not once</b> in 80.")]]
+      .map(([t, q, n, note]) => `<li><small>${t}</small><q lang="en">${esc(q)}</q><div class="dots" aria-hidden="true">${Array.from({ length: 80 }, (_, i) => `<i class="${i < n ? "x" : ""}"></i>`).join("")}</div><p>${note}</p></li>`).join("");
+    $("wrong2").innerHTML = [
+      ["The bus was late again this morning.", "That's great! How do you feel?", tr("5번 말했는데 한 번도 안타까워하지 않았습니다.", "Told 5 times, it never once felt sorry about it.")],
+      ["The kids are finally asleep.", "I'm sorry. I hope you see each other soon.", tr("멀리 떨어진 가족 이야기에 쓰는 말입니다. 5번 중 3번 이렇게 답했습니다.", "That is meant for family who live far away. It said so 3 times out of 5.")],
+      ["I'm waiting for the train.", "You could call a .txt file in English!", tr("자기 기능을 설명하던 말이 섞여 나왔습니다. 5번 중 한 번입니다.", "Words about its own features got mixed in, once in 5 times.")],
+    ].map(([q, a, note]) => `<li><span lang="en">${esc(q)}</span><q lang="en">${esc(a)}</q><p>${note}</p></li>`).join("");
+    $("spec2").innerHTML = [
+      [tr("파라미터", "Parameters"), num(LITTLE) + tr("개", "")], [tr("구조", "Design"), tr("트랜스포머 4층", "Transformer, 4 layers")], [tr("층의 폭", "Width"), tr("256 (안쪽 683)", "256 (683 inside)")], [tr("어텐션 헤드", "Attention heads"), tr("4개", "4")], [tr("아는 조각", "Pieces it knows"), tr("8,192개", "8,192")], [tr("한 번에 읽는 길이", "Reads at once"), tr("512조각", "512 pieces")],
+      [tr("읽은 글", "Text read"), tr("약 7,800만 조각", "About 78 million pieces")], [tr("파일 크기", "File size"), "21MB"], [tr("언어", "Language"), tr("영어", "English")], [tr("만든 컴퓨터", "Trained on"), tr("맥북 M2, 메모리 8GB", "MacBook M2, 8 GB memory")], [tr("만든 언어", "Written in"), tr("Rust, 맥 GPU(Metal)", "Rust, Mac GPU (Metal)")], [tr("라이선스", "License"), "MIT"],
+    ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+  }
+
   // ---- Recorded answers: [text, how many times it came].
   const PAPER = "The Blue Door is a small bakery in Portland. It opens at seven in the morning and closes at four in the afternoon. The most popular cake is the lemon cake.";
   const TALKS = [
@@ -558,13 +942,13 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
     ].map(([t, u, note]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a><small>${note}</small></li>`).join("");
   }
 
-  // Two tabs: "#app" and "#model". The addresses of the parts of the model, such as "#exam", open its tab, too.
+  // Three tabs: "#app", "#model" and "#novice". The addresses of the parts of a model, such as "#exam", open its tab, too.
   function showTab() {
-    const id = location.hash.slice(1), part = $(id)?.closest(".in-model"), old = document.body.dataset.tab;
+    const id = location.hash.slice(1), part = $(id)?.closest(".in-model, .in-novice"), old = document.body.dataset.tab;
     const both = $(id) && !part; // A part that both tabs have.
-    const tab = both ? old : id === "model" || part ? "model" : "app";
+    const tab = both ? old : part ? part.matches(".in-novice") ? "novice" : "model" : id === "model" || id === "novice" ? id : "app";
     document.body.dataset.tab = tab;
-    document.title = tab === "model" ? "Wizard v1.0 flash · Quillhat" : "Quillhat";
+    document.title = { app: "Quillhat", model: "Wizard v1.0 flash · Quillhat", novice: "Wizard v1.0 novice · Quillhat" }[tab];
     document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     if (both) return;
     if (!part) scrollTo({ top: 0, behavior: "instant" });
@@ -581,6 +965,7 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
     first();
     tell();
     drawLists();
+    drawNovice();
   }
   $("lang").onclick = () => {
     const lang = tr("en", "ko");
