@@ -196,6 +196,36 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
 .line { display: flex; align-items: center; gap: 14px; max-width: 860px; margin: 24px 0 6px; padding: 10px 10px 10px 20px; border-radius: 16px; background: #061d18; }
 .line code { flex: 1; font-size: 14px; line-height: 1.6; font-weight: 500; overflow-wrap: anywhere; user-select: all; }
 .line .go { flex: none; min-height: 48px; padding: 0 20px; }
+.steps { counter-reset: step; display: grid; gap: 28px; max-width: 860px; margin-top: 36px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; }
+.steps li::before { content: counter(step); font-size: 19px; line-height: 1.65; font-weight: 800; color: #edb73c; }
+.steps li > * { grid-column: 2; }
+.steps li::before { grid-row: 1; }
+.steps p { margin-top: 2px; }
+.steps .line { margin: 14px 0 0; }
+.later { max-width: 860px; margin-top: 44px; }
+.later div { justify-content: flex-start; border-color: #ffffff24; }
+.later dt { width: 150px; color: inherit; font-weight: 600; }
+.later dd { text-align: left; font-weight: 400; color: #b2cdc6; }
+.scroll { overflow-x: auto; margin: 32px 0 48px; }
+table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+th, td { padding: 14px 24px 14px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { font-size: 15px; font-weight: 500; color: var(--soft); white-space: nowrap; }
+tbody th { font-weight: 600; }
+.col { display: none; }
+#license .pair { gap: 32px 72px; }
+#license .pair p { margin-top: 6px; color: var(--soft); }
+@media (max-width: 860px) {
+  table { display: block; min-width: 0; }
+  thead { display: none; }
+  tbody, tbody th, tbody td { display: block; }
+  tbody tr { display: block; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  tbody th, tbody td { padding: 0; border: 0; }
+  tbody th { margin-bottom: 8px; font-size: 18px; }
+  tbody td { display: flex; gap: 16px; padding: 4px 0; }
+  .col { display: block; flex: none; width: 132px; color: var(--soft); }
+}
+@media (max-width: 620px) { .later div { flex-direction: column; gap: 2px; } .later dt { width: auto; } .steps li { grid-template-columns: 30px 1fr; } }
 @media (max-width: 620px) { .line { flex-direction: column; align-items: stretch; padding: 16px; } .line .go { justify-content: center; } }
 .facts .with { margin-top: 64px; }
 .facts .with ~ p { max-width: 34em; margin-top: 16px; color: var(--soft); }
@@ -328,10 +358,41 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
 </section>
 </main>
 
-<footer class="band end" id="get">
-  <div><h2>Download Quillhat</h2><p>Paste this line into Terminal. It downloads Quillhat to your home folder and opens the chat. You need a Mac with Apple silicon.</p>
-    <div class="line"><code id="line">curl -fL https://github.com/gshs43-junyeong/quillhat-ai/releases/latest/download/Quillhat-mac.zip -o /tmp/Quillhat.zip &amp;&amp; unzip -oq /tmp/Quillhat.zip -d ~ &amp;&amp; open ~/Quillhat/Quillhat.command</code><button class="go" type="button" id="copy">Copy</button></div>
-    <p>Next time, double-click Quillhat.command in the Quillhat folder of your home folder.</p><p><a href="https://github.com/gshs43-junyeong/quillhat-ai/releases/latest/download/Quillhat-mac.zip">Download the ZIP file</a></p></div>
+<section class="band end" id="get">
+  <div><h2>Download Quillhat</h2>
+    <p>You need a Mac with Apple silicon. The download is 71 MB.</p>
+    <ol class="steps">
+      <li><h3>Open Terminal</h3><p>Press Command and the space bar, type Terminal and press Return.</p></li>
+      <li><h3>Paste one line</h3><p>Copy this line, paste it into Terminal and press Return. It makes a Quillhat folder in your home folder.</p>
+        <div class="line"><code id="line">curl -fL https://github.com/gshs43-junyeong/quillhat-ai/releases/latest/download/Quillhat-mac.zip -o /tmp/Quillhat.zip &amp;&amp; unzip -oq /tmp/Quillhat.zip -d ~ &amp;&amp; open ~/Quillhat/Quillhat.command</code><button class="go" type="button" id="copy">Copy</button></div></li>
+      <li><h3>Start chatting</h3><p>When the download is done, the chat opens in your browser. Keep the Terminal window open while you chat.</p></li>
+    </ol>
+    <dl class="later">
+      <div><dt>Start it again</dt><dd>Double-click Quillhat.command in the Quillhat folder.</dd></div>
+      <div><dt>Stop it</dt><dd>Close the Terminal window.</dd></div>
+      <div><dt>Update it</dt><dd>Run the same line again.</dd></div>
+      <div><dt>Remove it</dt><dd>Move the Quillhat folder to the Trash.</dd></div>
+      <div><dt><a href="https://github.com/gshs43-junyeong/quillhat-ai/releases/latest/download/Quillhat-mac.zip">Get the ZIP file</a></dt><dd>Quillhat is not signed with an Apple developer account, so macOS may block a ZIP file from the browser.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<footer class="band" id="license">
+  <h2>License</h2>
+  <p class="lead">Quillhat is free. You may change it and share it, as long as you keep the notices.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Part</th><th>Its license</th><th>Commercial use</th><th>Change and share</th><th>What you must do</th></tr></thead>
+    <tbody>
+      <tr><th>Code, pages, documents</th><td><span class="col">Its license</span><a href="https://github.com/gshs43-junyeong/quillhat-ai/blob/main/LICENSE">MIT</a></td><td><span class="col">Commercial use</span>Yes</td><td><span class="col">Change and share</span>Yes</td><td><span class="col">What you must do</span>Include the copyright notice and the license text</td></tr>
+      <tr><th>The model, Wizard v1.0 flash</th><td><span class="col">Its license</span><a href="https://github.com/gshs43-junyeong/quillhat-ai/blob/main/LICENSE">MIT</a></td><td><span class="col">Commercial use</span>Yes, see below</td><td><span class="col">Change and share</span>Yes</td><td><span class="col">What you must do</span>Include the copyright notice and the license text</td></tr>
+      <tr><th>The English dictionary</th><td><span class="col">Its license</span><a href="https://github.com/gshs43-junyeong/quillhat-ai/blob/main/data/dictionary-license.txt">CC BY 4.0, WordNet</a></td><td><span class="col">Commercial use</span>Yes</td><td><span class="col">Change and share</span>Yes</td><td><span class="col">What you must do</span>Name the sources, say what you changed, and include the license text</td></tr>
+      <tr><th>Rust packages in the program</th><td><span class="col">Its license</span>Differs for each</td><td colspan="3">All of them are in LICENSES-rust.txt in the downloaded folder.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="pair">
+    <div><h3>No warranty</h3><p>Quillhat is provided as it is. Nobody is liable for problems caused by the program or by the model's answers.</p></div>
+    <div><h3>Before using the model commercially</h3><p>Much of its training text is public data written by other AI models, such as GPT and Llama. Whether their terms add further conditions has not been checked. <a href="https://github.com/gshs43-junyeong/quillhat-ai/blob/main/NOTICE.md">See all sources</a></p></div>
+  </div>
 </footer>
 
 <script>
@@ -363,7 +424,7 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
     "사칙연산, 제곱근, 거듭제곱은 계산기로 풀고, 영어 단어는 사전에서 찾습니다.": "A calculator does arithmetic, roots and powers, and English words come from a dictionary.",
     "답을 영어 목소리로 들려줍니다. 목소리와 빠르기를 고를 수 있습니다.": "Listen to the answers in an English voice. You choose the voice and the speed.",
     "질문을 고쳐 다시 보내거나, 같은 질문의 답을 새로 받습니다.": "Edit a question and send it again, or get a new answer to the same one.",
-    "대화": "Answers", "만든 과정": "Training", "시험": "Exam", "한계": "Limits", "사양": "Specs", "내려받기": "Download", "Quillhat 내려받기": "Download Quillhat", "터미널에 아래 한 줄을 붙여 넣으면 홈 폴더에 내려받고 대화 화면을 엽니다. Apple Silicon 맥이 필요합니다.": "Paste this line into Terminal. It downloads Quillhat to your home folder and opens the chat. You need a Mac with Apple silicon.", "복사": "Copy", "다음부터는 홈 폴더의 Quillhat에서 Quillhat.command를 더블클릭하면 됩니다.": "Next time, double-click Quillhat.command in the Quillhat folder of your home folder.", "ZIP 파일로 받기": "Download the ZIP file",
+    "대화": "Answers", "만든 과정": "Training", "시험": "Exam", "한계": "Limits", "사양": "Specs", "가능": "Yes", "저작권 표시와 라이선스 문구를 함께 넣기": "Include the copyright notice and the license text", "내려받기": "Download", "복사": "Copy", "Quillhat 내려받기": "Download Quillhat", "Apple Silicon 맥이 필요합니다. 내려받는 크기는 71MB입니다.": "You need a Mac with Apple silicon. The download is 71 MB.", "터미널 열기": "Open Terminal", "Command와 스페이스 바를 함께 누르고 Terminal을 입력한 뒤 Return을 누릅니다.": "Press Command and the space bar, type Terminal and press Return.", "한 줄 붙여 넣기": "Paste one line", "아래 줄을 복사해 터미널에 붙여 넣고 Return을 누릅니다. 홈 폴더에 Quillhat 폴더가 생깁니다.": "Copy this line, paste it into Terminal and press Return. It makes a Quillhat folder in your home folder.", "대화 시작하기": "Start chatting", "다 받으면 브라우저에서 대화 화면이 열립니다. 대화하는 동안 터미널 창은 열어 두세요.": "When the download is done, the chat opens in your browser. Keep the Terminal window open while you chat.", "다시 켜기": "Start it again", "Quillhat 폴더의 Quillhat.command를 더블클릭합니다.": "Double-click Quillhat.command in the Quillhat folder.", "끄기": "Stop it", "터미널 창을 닫습니다.": "Close the Terminal window.", "새 버전 받기": "Update it", "같은 줄을 한 번 더 실행합니다.": "Run the same line again.", "지우기": "Remove it", "Quillhat 폴더를 휴지통에 넣습니다.": "Move the Quillhat folder to the Trash.", "ZIP 파일로 받기": "Get the ZIP file", "Apple 개발자 계정으로 서명하지 않아서, 브라우저로 받으면 macOS가 실행을 막을 수 있습니다.": "Quillhat is not signed with an Apple developer account, so macOS may block a ZIP file from the browser.", "라이선스": "License", "무료이고, 출처를 남기면 고쳐 쓰거나 다시 나눠 줄 수 있습니다.": "Quillhat is free. You may change it and share it, as long as you keep the notices.", "대상": "Part", "적용되는 라이선스": "Its license", "상업적 이용": "Commercial use", "수정과 재배포": "Change and share", "지켜야 할 것": "What you must do", "코드, 화면, 문서": "Code, pages, documents", "모델 Wizard v1.0 flash": "The model, Wizard v1.0 flash", "가능, 아래 참고": "Yes, see below", "영어 사전": "The English dictionary", "출처와 바꾼 내용을 밝히고 라이선스 문구를 함께 넣기": "Name the sources, say what you changed, and include the license text", "프로그램에 든 Rust 패키지": "Rust packages in the program", "패키지마다 다름": "Differs for each", "내려받은 폴더의 LICENSES-rust.txt에 모두 적혀 있습니다.": "All of them are in LICENSES-rust.txt in the downloaded folder.", "보증이 없습니다": "No warranty", "있는 그대로 제공합니다. 프로그램이나 모델의 답 때문에 생긴 문제는 책임지지 않습니다.": "Quillhat is provided as it is. Nobody is liable for problems caused by the program or by the model's answers.", "모델을 상업적으로 쓰기 전에": "Before using the model commercially", "학습한 글의 많은 부분은 GPT나 Llama 같은 다른 AI가 쓴 공개 데이터입니다. 그 AI들의 이용 약관에 다른 조건이 있는지는 확인하지 않았습니다.": "Much of its training text is public data written by other AI models, such as GPT and Llama. Whether their terms add further conditions has not been checked.", "모든 출처 보기": "See all sources",
     "Quillhat에서 대화하는 작은 AI 모델입니다. 다른 모델을 가져오지 않고, 아무것도 모르는 상태에서 맥북 한 대로 직접 가르쳤습니다.": "The small AI model you talk to in Quillhat. It is not built on another model: it started out knowing nothing and was trained on one MacBook.",
     "Wizard v1.0 flash의 실제 파라미터 값으로 그린 마법사 모자": "A wizard hat drawn from real parameter values of Wizard v1.0 flash",
     "이렇게 대답합니다": "How it answers",
