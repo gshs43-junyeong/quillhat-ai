@@ -12,6 +12,8 @@ use std::path::Path;
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
 pub enum Size {
+    /// About 5.2 million parameters
+    Tiny,
     /// About 13.8 million parameters
     Small,
     /// About 17.3 million parameters
@@ -33,6 +35,7 @@ pub struct Config {
 impl Config {
     pub fn new(size: Size, vocab: usize, ctx: usize) -> Self {
         let (dim, layers, heads, hidden) = match size {
+            Size::Tiny => (256, 4, 4, 683),
             Size::Small => (384, 6, 6, 1024),
             Size::Medium => (384, 8, 6, 1024),
             Size::Large => (512, 8, 8, 1365),
@@ -434,10 +437,10 @@ mod tests {
     }
 
     #[test]
-    fn every_size_has_over_ten_million_parameters() {
-        for s in Size::value_variants() {
-            let n = Config::new(*s, 8192, 256).param_count();
-            assert!(n > 10_000_000, "{s:?} has {n}");
+    fn sizes_have_the_stated_parameters() {
+        for (s, want) in [(Size::Tiny, 5.2), (Size::Small, 13.8), (Size::Medium, 17.3), (Size::Large, 29.4)] {
+            let n = Config::new(s, 8192, 256).param_count();
+            assert!((n as f64 / 1e6 - want).abs() < 0.1, "{s:?} has {n}");
         }
         let m = tiny(&gpu());
         assert_eq!(m.cfg.param_count(), m.weights().iter().map(|(_, t)| t.elem_count()).sum::<usize>());

@@ -7,19 +7,21 @@ This page says what you may do with each part of this repository. It is a summar
 | Part | License | Use, also commercial | Change and share | What you must do |
 |---|---|---|---|---|
 | Code (`src`, `ai`, `Quillhat.command`, `tools`, `Cargo.*`), `index.html`, `intro.html`, `site`, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the license text |
-| Model (`models/wizard-v1.0-flash`) | [MIT](LICENSE) | Yes, see the note below | Yes | Keep the copyright notice and the license text |
+| Models (`models/wizard-v1.0-flash`, `models/wizard-v1.0-novice`) | [MIT](LICENSE) | Yes, see the note below | Yes | Keep the copyright notice and the license text |
 | Dictionary (`data/dictionary.txt`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the WordNet license | Yes | Yes | Name both sources, say what you changed, and keep [`data/dictionary-license.txt`](data/dictionary-license.txt). Do not use the name of Princeton in advertising |
 | Training data | Not in this repository | – | – | Get it from its source, under the license given there |
 
-Everything comes **as is, without any warranty**. The model makes many mistakes. Do not rely on its answers.
+Everything comes **as is, without any warranty**. The models make many mistakes. Do not rely on their answers.
 
-**Before commercial use of the model:** much of its training text was written by other AI models (see the table below). The licenses listed are the ones that the publishers of the datasets state. Nobody has checked for you whether the terms of those AI models add further conditions.
+**Before commercial use of the models:** much of their training text was written by other AI models (see the table below). The licenses listed are the ones that the publishers of the datasets state. Nobody has checked for you whether the terms of those AI models add further conditions.
 
 ## Dictionary
 
 A shortened version of [Open English WordNet 2026](https://en-word.net), © the Open English WordNet team, derived from [Princeton WordNet](https://wordnet.princeton.edu/). Changes: definitions were selected and shortened, and the meanings of three words were written by hand.
 
-## Training data of Wizard v1.0 flash
+## Training data of Wizard v1.0 flash and novice
+
+Both models learned from the same text.
 
 | Dataset | Stated license | Who wrote the text | What was used and changed |
 |---|---|---|---|
@@ -33,4 +35,4 @@ The basic chats in `src/starter_chats.txt` and the example answers for reinforce
 
 ## AI disclosure
 
-The code, the chat page, the intro site, the documents and the example chats were made with [Claude](https://claude.com), an AI by Anthropic. A person decided what to build, and both tried out and rated the model. Claude takes no part when you chat with Wizard v1.0 flash.
+The code, the chat page, the intro site, the documents and the example chats were made with [Claude](https://claude.com), an AI by Anthropic. A person decided what to build and tried out the models. Both that person and Claude rated answers. Claude takes no part when you chat with the models.

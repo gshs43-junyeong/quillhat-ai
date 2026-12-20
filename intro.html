@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quillhat</title>
-<meta name="description" content="A small English chat AI that runs on your own Mac. Its model was trained from scratch on one MacBook.">
+<meta name="description" content="A small English chat AI that runs on your own Mac. Its models were trained from scratch on one MacBook.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -12 136 128'%3E%3Cellipse cx='60' cy='88' rx='58' ry='15' fill='%2362c3b0'/%3E%3Cpath d='M27 84C38 64 43 42 51 26 57 13 69 5 85 8c9 1.500 15 7 16 15-8-4-16-4-21 1-1 14 5 42 13 60-17 9-49 9-66 0z' fill='%233d9484'/%3E%3Cpath d='M31 72c16 9 42 9 58 0l4 13c-17 9.500-49 9.500-66 0z' fill='%23e9b94f'/%3E%3C/svg%3E">
 <script>
 // The same theme as the chat page.
@@ -865,7 +865,7 @@ if (/^#(novice|guess|size|lesson|sorry|weak|which)$/.test(location.hash)) docume
     ].map(([q, a, note]) => `<li><span lang="en">${esc(q)}</span><q lang="en">${esc(a)}</q><p>${note}</p></li>`).join("");
     $("spec2").innerHTML = [
       [tr("파라미터", "Parameters"), num(LITTLE) + tr("개", "")], [tr("구조", "Design"), tr("트랜스포머 4층", "Transformer, 4 layers")], [tr("층의 폭", "Width"), tr("256 (안쪽 683)", "256 (683 inside)")], [tr("어텐션 헤드", "Attention heads"), tr("4개", "4")], [tr("아는 조각", "Pieces it knows"), tr("8,192개", "8,192")], [tr("한 번에 읽는 길이", "Reads at once"), tr("512조각", "512 pieces")],
-      [tr("읽은 글", "Text read"), tr("약 7,800만 조각", "About 78 million pieces")], [tr("파일 크기", "File size"), "21MB"], [tr("언어", "Language"), tr("영어", "English")], [tr("만든 컴퓨터", "Trained on"), tr("맥북 M2, 메모리 8GB", "MacBook M2, 8 GB memory")], [tr("만든 언어", "Written in"), tr("Rust, 맥 GPU(Metal)", "Rust, Mac GPU (Metal)")], [tr("라이선스", "License"), "MIT"],
+      [tr("학습에 쓴 글", "Training text"), tr("약 3,990만 조각, 두 번", "About 39.9 million pieces, twice")], [tr("파일 크기", "File size"), "21MB"], [tr("언어", "Language"), tr("영어", "English")], [tr("만든 컴퓨터", "Trained on"), tr("맥북 M2, 메모리 8GB", "MacBook M2, 8 GB memory")], [tr("만든 언어", "Written in"), tr("Rust, 맥 GPU(Metal)", "Rust, Mac GPU (Metal)")], [tr("라이선스", "License"), "MIT"],
     ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
   }
 
