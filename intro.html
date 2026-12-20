@@ -561,10 +561,12 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
   // Two tabs: "#app" and "#model". The addresses of the parts of the model, such as "#exam", open its tab, too.
   function showTab() {
     const id = location.hash.slice(1), part = $(id)?.closest(".in-model"), old = document.body.dataset.tab;
-    const tab = id === "model" || part ? "model" : "app";
+    const both = $(id) && !part; // A part that both tabs have.
+    const tab = both ? old : id === "model" || part ? "model" : "app";
     document.body.dataset.tab = tab;
     document.title = tab === "model" ? "Wizard v1.0 flash · Quillhat" : "Quillhat";
     document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    if (both) return;
     if (!part) scrollTo({ top: 0, behavior: "instant" });
     else if (tab !== old) part.scrollIntoView({ behavior: "instant" });
     if (tab === "model") knit();

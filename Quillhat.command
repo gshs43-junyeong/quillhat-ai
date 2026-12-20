@@ -30,7 +30,9 @@ done
 
 print "Starting Quillhat.  Model: ${(j:, :)models}"
 print "To stop, close this window or press Ctrl+C.\n"
-if (( $+commands[cargo] )); then
+if [[ -x ./quillhat ]]; then
+  ./quillhat serve --port $port # It comes with the download.
+elif (( $+commands[cargo] )); then
   ./ai serve --port $port
 elif [[ -x target/release/chat-ai ]]; then
   ./target/release/chat-ai serve --port $port

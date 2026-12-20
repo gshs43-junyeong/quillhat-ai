@@ -6,9 +6,25 @@ Quillhat is a small English chat AI that runs on your own Mac. Its model, **Wiza
 
 ![The Quillhat chat, answering a question about an uploaded file and the meaning of an English word](docs/chat.png)
 
-## Getting started
+## Download
 
-You need a Mac with Apple silicon and [Rust](https://rustup.rs). Quillhat was built and tested on an M2 MacBook with 8 GB of memory.
+You need a Mac with Apple silicon. Paste this line into Terminal:
+
+```bash
+curl -fL https://github.com/gshs43-junyeong/quillhat-ai/releases/latest/download/Quillhat-mac.zip -o /tmp/Quillhat.zip && unzip -oq /tmp/Quillhat.zip -d ~ && open ~/Quillhat/Quillhat.command
+```
+
+It downloads Quillhat (71 MB) to the `Quillhat` folder in your home folder and opens the chat in your browser. Next time, double-click `Quillhat.command` in that folder. The same line also updates Quillhat.
+
+You can also get the ZIP file from [Releases](https://github.com/gshs43-junyeong/quillhat-ai/releases/latest). Quillhat is not signed with an Apple developer account, so macOS may block a ZIP file that was downloaded with a browser.
+
+- The page only opens on this Mac, and your chats never leave it.
+- Opening `index.html` by itself does not work, because it is not connected to the AI.
+- To stop, close the terminal window or press `Ctrl+C`.
+
+### Build it yourself
+
+With [Rust](https://rustup.rs) installed:
 
 ```bash
 git clone https://github.com/gshs43-junyeong/quillhat-ai.git
@@ -16,11 +32,7 @@ cd quillhat-ai
 ./ai serve
 ```
 
-The first start takes a few minutes, because the program has to be built. The chat then opens in your browser. From then on, you can also double-click `Quillhat.command` in Finder.
-
-- The page only opens on this Mac, and your chats never leave it.
-- Opening `index.html` by itself does not work, because it is not connected to the AI.
-- To stop, close the terminal window or press `Ctrl+C`.
+Quillhat was built and tested on an M2 MacBook with 8 GB of memory.
 
 ## What it can do
 
@@ -30,7 +42,7 @@ The first start takes a few minutes, because the program has to be built. The ch
 - Edit a question, get a new answer, listen to answers, download your chats
 - Interface in English and Korean (Settings → Language), light and dark theme
 
-To chat in the terminal instead, run `./ai chat`.
+To chat in the terminal instead, run `./quillhat chat` in the downloaded folder, or `./ai chat` if you built it yourself.
 
 ## Good to know
 

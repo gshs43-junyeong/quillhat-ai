@@ -6,7 +6,7 @@ This page says what you may do with each part of this repository. It is a summar
 
 | Part | License | Use, also commercial | Change and share | What you must do |
 |---|---|---|---|---|
-| Code (`src`, `ai`, `Quillhat.command`, `Cargo.*`), `index.html`, `intro.html`, `site`, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the license text |
+| Code (`src`, `ai`, `Quillhat.command`, `tools`, `Cargo.*`), `index.html`, `intro.html`, `site`, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the license text |
 | Model (`models/wizard-v1.0-flash`) | [MIT](LICENSE) | Yes, see the note below | Yes | Keep the copyright notice and the license text |
 | Dictionary (`data/dictionary.txt`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the WordNet license | Yes | Yes | Name both sources, say what you changed, and keep [`data/dictionary-license.txt`](data/dictionary-license.txt). Do not use the name of Princeton in advertising |
 | Training data | Not in this repository | – | – | Get it from its source, under the license given there |

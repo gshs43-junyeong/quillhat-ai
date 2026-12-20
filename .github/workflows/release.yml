@@ -1,0 +1,17 @@
+# A tag such as v1.0.0 makes a release with a download that is ready to use.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/package.sh
+      - run: target/package/Quillhat/quillhat --version
+      - run: gh release create "$GITHUB_REF_NAME" target/package/Quillhat-mac.zip --title "Quillhat ${GITHUB_REF_NAME#v}" --notes-file .github/release.md
+        env:
+          GH_TOKEN: ${{ github.token }}
