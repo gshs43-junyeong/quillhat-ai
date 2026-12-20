@@ -193,6 +193,7 @@ code { font: 600 .92em ui-monospace, Menlo, monospace; }
   nav .keep { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+#brain { touch-action: manipulation; }
 .also { display: inline-flex; align-items: center; min-height: 54px; margin-left: 24px; text-underline-offset: 5px; }
 .line { display: flex; align-items: center; gap: 14px; max-width: 860px; margin: 24px 0 6px; padding: 10px 10px 10px 20px; border-radius: 16px; background: #061d18; }
 .line code { flex: 1; font-size: 14px; line-height: 1.6; font-weight: 500; overflow-wrap: anywhere; user-select: all; }
@@ -557,6 +558,22 @@ tbody th { font-weight: 600; }
   };
   canvas.onpointermove = canvas.onpointerdown = point;
   canvas.onpointerleave = () => { picked = null; first(); draw(); };
+  // For those who read the source: this word opens something. So does poking the hat.
+  const SPELL = "sidriverttwh", open = () => location.href = "sidriverttwh.html";
+  let typed = "", pokes = 0, last = 0;
+  addEventListener("keydown", e => {
+    const key = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : "";
+    if (!key || e.metaKey || e.ctrlKey || e.altKey) return;
+    typed = (typed + key).slice(-SPELL.length);
+    if (typed === SPELL) { typed = ""; open(); }
+  });
+  canvas.addEventListener("click", e => {
+    pokes = e.timeStamp - last < 1200 ? pokes + 1 : 1;
+    last = e.timeStamp;
+    const heard = ["Sid…", "Sidriver…", "Sidriverttwh."][pokes - 3];
+    if (heard) $("cap").innerHTML = `<b>${heard}</b><br>&nbsp;`;
+    if (pokes === 5) setTimeout(open, 600);
+  });
 
   // ---- Recorded answers: [text, how many times it came].
   const PAPER = "The Blue Door is a small bakery in Portland. It opens at seven in the morning and closes at four in the afternoon. The most popular cake is the lemon cake.";

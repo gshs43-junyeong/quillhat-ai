@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidriverttwh.</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -12 136 128'%3E%3Cellipse cx='60' cy='88' rx='58' ry='15' fill='%2362c3b0'/%3E%3Cpath d='M27 84C38 64 43 42 51 26 57 13 69 5 85 8c9 1.500 15 7 16 15-8-4-16-4-21 1-1 14 5 42 13 60-17 9-49 9-66 0z' fill='%233d9484'/%3E%3Cpath d='M31 72c16 9 42 9 58 0l4 13c-17 9.500-49 9.500-66 0z' fill='%23e9b94f'/%3E%3C/svg%3E">
+<script>
+// The same theme and language as the rest of the site.
+{
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch {} };
+  const dark = matchMedia("(prefers-color-scheme: dark)"), theme = read("wizard.theme") || "dark";
+  document.documentElement.dataset.theme = theme === "system" ? (dark.matches ? "dark" : "light") : theme;
+  document.documentElement.lang = read("wizard.lang") === "ko" ? "ko" : "en";
+}
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #111716; --ink: #eef2f0; --soft: #a3afab; --line: #2b3633;
+  --hero: #0c3029; --hero-ink: #f3f7f5; --hero-soft: #b2cdc6; --spell: #edb73c; --teal: #7fd3c3;
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #fff; --ink: #14211d; --soft: #55645f; --line: #d5deda;
+  --hero: #f2b92f; --hero-ink: #1b1503; --hero-soft: #4b3a08; --spell: #0d453b; --teal: #17796a;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html[lang=en] body [lang=ko]:not(button), html[lang=ko] body [lang=en]:not(button) { display: none; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.75 -apple-system, "Apple SD Gothic Neo", Pretendard, system-ui, sans-serif; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+a { color: inherit; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-height: 44px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+header, main { padding-inline: max(20px, calc(50% - 540px)); }
+header { display: flex; flex-direction: column; min-height: min(100svh, 860px); background: var(--hero); color: var(--hero-ink); }
+nav { display: flex; align-items: center; justify-content: space-between; height: 76px; font-size: 16px; }
+nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; text-decoration: none; }
+nav a:hover, nav button:hover { text-decoration: underline; }
+nav svg { width: 34px; height: 30px; }
+.spell { margin-block: auto; padding-block: 40px 96px; }
+.spell .asked { font-size: clamp(19px, 2.2vw, 26px); color: var(--hero-soft); }
+h1 { margin: 10px 0 36px -.04em; font-size: clamp(50px, 14.5vw, 178px); line-height: 1.08; font-weight: 800; letter-spacing: -.055em; white-space: nowrap; color: var(--spell); }
+h1 span { animation: say .01s both; }
+@keyframes say { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { h1 span { animation: none; } }
+.spell p:last-child { max-width: 32em; color: var(--hero-soft); }
+section { display: grid; grid-template-columns: 300px minmax(0, 640px); gap: 20px 60px; padding-block: 88px; border-bottom: 1px solid var(--line); }
+section:last-of-type { border: 0; }
+h2 { font-size: 30px; line-height: 1.3; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; }
+.text > * + * { margin-top: 22px; }
+.text > * + h3 { margin-top: 84px; }
+h3 { font-size: 25px; line-height: 1.35; font-weight: 800; letter-spacing: -.025em; }
+.text h3 + p { margin-top: 12px; }
+.talk { padding-left: 24px; border-left: 3px solid var(--teal); }
+.talk div { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: baseline; }
+.talk div + div { margin-top: 10px; }
+.talk .next { margin-top: 26px; }
+dt { font-size: 15px; color: var(--soft); }
+.talk .w dd { font-weight: 700; color: var(--teal); }
+.big { font-size: clamp(23px, 3vw, 31px); line-height: 1.45; font-weight: 800; letter-spacing: -.03em; text-wrap: balance; }
+.more { color: var(--soft); }
+table { width: 100%; border-collapse: collapse; font-size: 16.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+thead th { font-size: 15px; color: var(--soft); }
+tbody th { font-weight: 700; }
+th + th, td { text-align: right; }
+th:last-child, td:last-child { padding-right: 0; }
+.ask li { padding: 13px 0; border-bottom: 1px solid var(--line); }
+ul { list-style: none; }
+.end { font-size: clamp(20px, 2.2vw, 24px); line-height: 1.6; font-weight: 700; }
+.back { display: inline-block; margin-top: 56px !important; }
+@media (max-width: 900px) { section { grid-template-columns: 1fr; gap: 28px; padding-block: 64px; } }
+@media (max-width: 480px) { body { font-size: 17px; } .talk { padding-left: 16px; } .talk div { grid-template-columns: 58px 1fr; } }
+</style>
+</head>
+<body>
+<svg hidden><symbol id="hat" viewBox="0 0 120 104">
+    <ellipse cx="60" cy="89" rx="58" ry="14" fill="#2f7d70"/>
+    <ellipse cx="60" cy="86" rx="58" ry="13" fill="#62c3b0"/>
+    <path d="M27 84C38 64 43 42 51 26 57 13 69 5 85 8c9 1.500 15 7 16 15-8-4-16-4-21 1-1 14 5 42 13 60-17 9-49 9-66 0z" fill="#62c3b0"/>
+    <path d="M101 23c-8-4-16-4-21 1-1 14 5 42 13 60-7 4-16 6-25 6.600C73 66 66 42 71 25c5-9 20-11 30-2z" fill="#3d9484"/>
+    <path d="M31 75c16 9 42 9 58 0l4 10c-17 9.500-49 9.500-66 0z" fill="#e9b94f"/>
+    <path d="M70 80.800c7-1 13.600-2.900 19-5.800l4 10c-6.500 3.600-15 5.900-24 6.700z" fill="#c8912f"/>
+    <path d="M52 79.500h14v11.800H52z" fill="#fbe3a0"/><path d="M55.500 83h7v4.800h-7z" fill="#a8741f"/>
+  </symbol></svg>
+<header>
+  <nav><a href="/"><svg aria-hidden="true"><use href="#hat"/></svg>Quillhat</a><button type="button" id="lang"></button></nav>
+  <div class="spell">
+    <p class="asked">what is sqrt(4)?</p>
+    <h1 aria-label="Sidriverttwh.">Sidriverttwh.</h1>
+    <p><span lang="ko">주문을 찾으셨군요. 아무 뜻도 없는 이 단어에서 시작해, 작은 마법사를 만들기까지 있었던 일입니다.</span><span lang="en">You found the spell. This is the story of how a small wizard was made, and it begins with a word that means nothing.</span></p>
+  </div>
+</header>
+
+<main>
+<section>
+  <h2><span lang="ko">심심해서 시작했다</span><span lang="en">It started out of boredom</span></h2>
+  <div class="text">
+    <p><span lang="ko">거창한 목표나 상업적인 목적은 없었다. 심심하기도 했고, 개인용 맥북 한 대로 인공지능을 어디까지 만들 수 있을지 궁금했다.</span><span lang="en">There was no grand goal and no business plan. I was a little bored, and I wondered how far one ordinary MacBook could go in making an AI.</span></p>
+    <p><span lang="ko">이미 만들어진 언어 모델을 가져오는 대신, 아무것도 배우지 않은 상태에서 직접 훈련해 보기로 했다. Claude의 도움을 받아 Rust와 Apple Metal로 Transformer를 만들었고, 그렇게 매개변수 약 1,730만 개의 작은 영어 대화 모델 Wizard v1.0 flash가 태어났다.</span><span lang="en">Instead of taking a finished language model, I decided to train one that knew nothing at all. With Claude's help I built a transformer in Rust and Apple Metal, and that became Wizard v1.0 flash, a small English chat model with about 17.3 million parameters.</span></p>
+    <p><span lang="ko">처음 목표는 영어로 몇 마디 나눌 수 있는 AI였다. 하나둘 기능을 더하다 보니 어느새 채팅 화면과 가상 요금제, 사용량 화면, 공식 홈페이지까지 생겼다.</span><span lang="en">The first goal was an AI that could manage a few lines of English. Then one feature followed another, and suddenly there was a chat page, a set of pretend plans, a usage page and an official website.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span lang="ko">만들면서 정한 것</span><span lang="en">What I decided along the way</span></h2>
+  <div class="text">
+    <h3><span lang="ko">작은 환경에서 어디까지 할 수 있을까</span><span lang="en">How far does a small computer go?</span></h3>
+    <p><span lang="ko">메모리 8GB짜리 M2 맥북 한 대가 전부였다. 최고의 성능보다, 제한된 자원으로 어디까지 만들 수 있는지 알아보는 데 의미를 두었다.</span><span lang="en">All I had was one M2 MacBook with 8 GB of memory. The point was never the best performance. It was finding out how much can be built with limited means.</span></p>
+    <h3><span lang="ko">부족한 성능을 숨기지 않기</span><span lang="en">Not hiding the weak spots</span></h3>
+    <p><span lang="ko">처음에는 가장 잘 나온 답만 골라 보여 주기도 했다. 시험을 반복하면서 틀린 답도 이 프로젝트의 중요한 결과라고 생각하게 되었다. 그래서 홈페이지에 이렇게 적었다.</span><span lang="en">At first I sometimes showed only the best answers. After many rounds of testing, I came to see the wrong ones as an important result, too. So the website says this:</span></p>
+    <p class="big"><span lang="ko">질문은 골랐지만 답은 고르지 않았습니다.</span><span lang="en">We picked the questions, but not the answers.</span></p>
+    <h3><span lang="ko">모든 문제를 신경망으로 풀 필요는 없다</span><span lang="en">Not everything needs a neural network</span></h3>
+    <p><span lang="ko">일상 대화와 이야기는 모델이 맡는다. 계산은 계산기가, 단어 뜻은 사전이, 파일 질문은 문장 검색이 맡는다. 프로그램이 푼 문제를 모델의 실력으로 포장하지 않으려고, 누가 무엇을 하는지도 함께 공개했다.</span><span lang="en">The model does the everyday chat and the stories. A calculator does the arithmetic, a dictionary has the word meanings, and a search finds the sentence in a file. I did not want to pass off the program's work as the model's talent, so the site says who does what.</span></p>
+    <h3><span lang="ko">AI를 활용해 AI를 만들기</span><span lang="en">Making an AI with AI</span></h3>
+    <p><span lang="ko">개발하면서 Claude Opus 5.5의 도움을 많이 받았다. ChatGPT는 답변을 평가하고, 시험 문제를 제안하고, 오답을 분석하고, 기능을 구상하는 데 썼다. 다만 Wizard는 다른 모델의 가중치를 가져오지 않았다. 무작위 숫자에서 시작해 배웠다.</span><span lang="en">Claude Opus 5.5 helped a lot with the development. ChatGPT helped to rate answers, suggest test questions, study mistakes and come up with features. But Wizard took no weights from another model. It started from random numbers and learned.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span lang="ko">여섯 시간 십이 분</span><span lang="en">Six hours and twelve minutes</span></h2>
+  <div class="text">
+    <p><span lang="ko">모델이 실제로 배운 시간은 일반 학습 4시간 50분, 강화 학습 1시간 22분이다. 프로그램을 만들고, 데이터를 준비하고, 오답을 들여다본 시간은 세지 않았다. 여덟 단계의 순서는 <a href="/#day">만든 과정</a>에 있다.</span><span lang="en">The model spent 4 hours and 50 minutes in training and 1 hour and 22 minutes in reinforcement learning. That leaves out building the program, preparing the data and staring at wrong answers. All eight steps are under <a href="/#day">Training</a>.</span></p>
+    <p><span lang="ko">대화하다 나온 황당한 답은 모아서 다시 교재로 썼다. 둘 중 하나만 고르기, 실수를 인정하기, 잘못된 정정에는 맞는 답을 지키기, 모르면 지어내지 않기 같은 것을 가르쳤다.</span><span lang="en">The absurd answers from real chats became the next lessons: pick just one of two, admit a mistake, stand by a correct answer when someone wrongly corrects it, and don't make things up.</span></p>
+    <p><span lang="ko">마지막 강화 학습 40분이 지나자, 학습에 쓰지 않은 <a href="/#exam">시험</a> 160문제 중 맞힌 문제가 56개에서 139개로 늘었다. 그런데 평범한 대화 50쌍을 어느 쪽인지 가리고 비교하니 14개는 나아졌고, 11개는 나빠졌고, 25개는 비슷했다. 정해진 행동을 가르치는 것과 대화를 잘하게 만드는 것은 다른 문제였다.</span><span lang="en">After the last 40 minutes of reinforcement learning, it passed 139 of 160 <a href="/#exam">exam</a> questions that were never used in training, up from 56. But in a blind comparison of 50 ordinary answers, 14 were better, 11 were worse and 25 were about the same. Teaching a behavior and making a good talker are two different problems.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span lang="ko">그동안 있었던 일</span><span lang="en">Things that happened</span></h2>
+  <div class="text">
+    <h3><span lang="ko">최초의 마법 주문</span><span lang="en">The first spell</span></h3>
+    <p><span lang="ko">모든 것은 간단한 수학 질문에서 시작되었다.</span><span lang="en">It all began with a simple math question.</span></p>
+    <dl class="talk">
+      <div><dt><span lang="ko">나</span><span lang="en">Me</span></dt><dd>what is sqrt(4)?</dd></div>
+      <div class="w"><dt>Wizard</dt><dd>Sidriverttwh.</dd></div>
+    </dl>
+    <p><span lang="ko">하필 모델 이름이 Wizard라서, 이 답은 고대 마법 주문이라는 별명을 얻었다.</span><span lang="en">The model happened to be called Wizard, so this answer came to be known as an ancient spell.</span></p>
+    <p><span lang="ko">같은 문제를 다시 물을 때마다 새로운 답이 나왔다. 팀과 수는 행복한 친구였다고 했고, 강아지와 산책하는 것을 좋아한다고 했다. 정답은 2라고 알려 주니 부모님을 뵈러 가겠다고 했다. 4의 제곱근은 미래의 사건을 막기 위한 대화의 일종이었고, √4는 ‘Godbits a iss Zam1’이라는 컴퓨터 프로그램이었다.</span><span lang="en">Every new try brought a new answer. Tim and Sue were happy friends. It liked to walk the dog. Told that the answer is 2, it said it was going to see its parents. The square root of four turned out to be a kind of conversation that prevents future events, and √4 was a computer program named “Godbits a iss Zam1”.</span></p>
+    <p><span lang="ko">결국 제곱근은 계산기에 맡겼고, 역사적인 정답이 나왔다.</span><span lang="en">In the end a calculator took over, and history was made.</span></p>
+    <dl class="talk">
+      <div><dt><span lang="ko">나</span><span lang="en">Me</span></dt><dd>what is sqrt(4)?</dd></div>
+      <div class="w"><dt>Wizard</dt><dd>The answer is 2.</dd></div>
+    </dl>
+
+    <h3><span lang="ko">하나만 고르라고 했더니</span><span lang="en">Pick one</span></h3>
+    <dl class="talk">
+      <div><dt><span lang="ko">나</span><span lang="en">Me</span></dt><dd>Which color do you like: red or blue?</dd></div>
+      <div class="w"><dt>Wizard</dt><dd>I like red and blue.</dd></div>
+      <div class="next"><dt><span lang="ko">나</span><span lang="en">Me</span></dt><dd>pick one</dd></div>
+      <div class="w"><dt>Wizard</dt><dd>Me too!</dd></div>
+    </dl>
+    <p><span lang="ko">문장은 자연스러운데 부탁은 전혀 알아듣지 못했다. 이 일로 ‘둘 중 하나만 고르기’가 강화 학습과 시험에 들어갔고, 성공률은 30%에서 70%로 올랐다.</span><span lang="en">Perfectly good English, and no idea what it was asked. Because of this, picking one of two became part of the reinforcement learning and the exam, and its success rate went from 30% to 70%.</span></p>
+
+    <h3><span lang="ko">올리지도 않은 파일</span><span lang="en">The file that never was</span></h3>
+    <dl class="talk">
+      <div><dt><span lang="ko">나</span><span lang="en">Me</span></dt><dd>what is sqrt(4)?</dd></div>
+      <div class="w"><dt>Wizard</dt><dd>The file says: Tim and Sue were happy friends.</dd></div>
+      <div class="next"><dt><span lang="ko">나</span><span lang="en">Me</span></dt><dd>I didn't ask about the file. I didn't upload any file.</dd></div>
+      <div class="w"><dt>Wizard</dt><dd>The file says: Tim and Sue were happy friends.</dd></div>
+      <div class="next"><dt><span lang="ko">나</span><span lang="en">Me</span></dt><dd>no, i didn't upload it.</dd></div>
+      <div class="w"><dt>Wizard</dt><dd>I couldn't find that in the file.</dd></div>
+    </dl>
+    <p><span lang="ko">앞서 쓴 동화의 결말을 있지도 않은 파일에서 인용했다. 파일이 없다고 설명하자, 이번에는 그 파일을 뒤져 보았다.</span><span lang="en">It quoted the ending of an earlier fairy tale from a file that did not exist. When I explained that there was no file, it went and searched the file.</span></p>
+
+    <h3><span lang="ko">아리스토텔레스도 풀지 못한 고양이 문제</span><span lang="en">The cat problem Aristotle couldn't solve</span></h3>
+    <dl class="talk">
+      <div><dt><span lang="ko">나</span><span lang="en">Me</span></dt><dd>If all cats are animals and Tom is a cat, is Tom an animal?</dd></div>
+      <div class="w"><dt>Wizard</dt><dd>I don't think so. What about you?</dd></div>
+    </dl>
+    <p><span lang="ko">키가 가장 작은 사람을 물으면 안전할 시간이 있는지 걱정했고, 빨간 공의 색을 물으면 파란 상자가 튼튼한지 걱정했다. 3 다음에 오는 숫자를 묻자 내 생각을 되물었다. 문장을 자연스럽게 쓰는 것과 논리적으로 생각하는 것은 별개였다.</span><span lang="en">Asked who was the shortest, it worried whether there was time to be safe. Asked for the color of a red ball, it worried whether the blue box was sturdy. Asked what number comes after three, it wanted to know what I thought. Writing smooth sentences and thinking logically are separate skills.</span></p>
+
+    <h3><span lang="ko">자기 서비스에서 차단당한 개발자</span><span lang="en">Locked out of my own service</span></h3>
+    <p><span lang="ko">내가 쓰는 버전에는 진짜 AI 서비스를 흉내 낸 가상 요금제가 있다. 돈은 나가지 않지만, 한도는 진짜로 막는다.</span><span lang="en">My own copy has pretend plans, modeled on real AI services. They never charge anything, but the limits are real.</span></p>
+    <table>
+      <thead><tr><th><span lang="ko">플랜</span><span lang="en">Plan</span></th><th><span lang="ko">한 달 (체험용)</span><span lang="en">A month (pretend)</span></th><th><span lang="ko">1시간에 쓰는 토큰</span><span lang="en">Tokens an hour</span></th></tr></thead>
+      <tbody>
+        <tr><th>Basic</th><td><span lang="ko">무료</span><span lang="en">Free</span></td><td>1,200</td></tr>
+        <tr><th>Advanced</th><td><span lang="ko">₩9,900</span><span lang="en">$6.99</span></td><td>6,000</td></tr>
+        <tr><th>Pro</th><td><span lang="ko">₩48,000</span><span lang="en">$34.99</span></td><td>30,000</td></tr>
+        <tr><th>Ultra</th><td><span lang="ko">₩96,000</span><span lang="en">$69.99</span></td><td>120,000</td></tr>
+        <tr><th>Enterprise</th><td><span lang="ko">문의 필요</span><span lang="en">Contact us</span></td><td><span lang="ko">무제한</span><span lang="en">Unlimited</span></td></tr>
+      </tbody>
+    </table>
+    <p><span lang="ko">그러다 이런 안내가 떴다.</span><span lang="en">Then this appeared:</span></p>
+    <p class="big"><span lang="ko">1시간 사용량을 모두 썼습니다. 43분 뒤에 다시 쓸 수 있습니다.</span><span lang="en">You have used everything for this hour. You can chat again in 43 minutes.</span></p>
+    <p><span lang="ko">서버도 내 것, 컴퓨터도 내 것, 모델도 내가 가르쳤는데 정작 나는 쓸 수 없었다. 나중에는 가장 높은 Ultra에서도 120,299토큰을 써서 한도를 넘겼고, 결국 무제한 Enterprise를 만들었다. 공개한 버전에는 요금제도 한도도 없다.</span><span lang="en">My server, my computer, a model I had taught myself, and I wasn't allowed in. Later I broke the limit of Ultra, the highest plan, with 120,299 tokens, and so the unlimited Enterprise plan was born. The public version has no plans and no limits.</span></p>
+
+    <h3><span lang="ko">모델보다 빨리 자란 사이트</span><span lang="en">The website that outgrew the model</span></h3>
+    <p><span lang="ko">Wizard가 고양이 문제를 고민하는 동안 화면에는 채팅 기록, 좋아요와 싫어요, 파일 첨부, 소리 내어 읽기, 라이트와 다크 테마, 글자 크기, 대화 내보내기, 사용량 그래프, 요금제가 생겼다.</span><span lang="en">While Wizard was thinking about the cat, the page gained chat history, ratings, file uploads, reading aloud, light and dark themes, text sizes, chat downloads, usage charts and plans.</span></p>
+    <p class="big"><span lang="ko">모델은 아직 고양이가 동물인지 고민하고 있는데, 사이트는 벌써 Enterprise 고객을 받을 준비가 되었다.</span><span lang="en">The model is still wondering whether a cat is an animal, and the website is ready for Enterprise customers.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span lang="ko">Wizard에서 Quillhat으로</span><span lang="en">From Wizard to Quillhat</span></h2>
+  <div class="text">
+    <p><span lang="ko">처음에는 모델도 서비스도 이름이 Wizard였다. 그런데 Wizard AI라는 서비스가 이미 있어서 새 이름을 찾았다. Quill은 글을 쓰는 깃펜이고, Hat은 마법사의 모자다. 그리고 Wizard는 그 안에서 실제로 말하는 모델의 이름으로 남았다.</span><span lang="en">At first the model and the service were both called Wizard. But a service named Wizard AI already existed, so I looked for a new name. A quill is for writing, and the hat is the wizard's. Wizard stayed as the name of the model that does the talking inside.</span></p>
+    <p><span lang="ko">홈페이지의 <a href="/#model">모자</a>는 점 10,575개로 그렸고, 점 하나가 실제 매개변수 하나다. 모델을 전부 그리려면 이런 모자가 약 1,636개 필요하다.</span><span lang="en">The <a href="/#model">hat</a> on the website has 10,575 dots, and each one is a real parameter. Showing the whole model would take about 1,636 hats.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span lang="ko">알고 싶었던 것</span><span lang="en">What I wanted to know</span></h2>
+  <div class="text">
+    <ul class="ask">
+      <li><span lang="ko">개인용 맥북만으로 언어 모델을 처음부터 가르칠 수 있을까?</span><span lang="en">Can a language model be taught from nothing on a personal MacBook?</span></li>
+      <li><span lang="ko">69MB짜리 모델이 어느 정도 자연스럽게 대화할 수 있을까?</span><span lang="en">How naturally can a 69 MB model talk?</span></li>
+      <li><span lang="ko">작은 모델도 피드백으로 행동을 고칠 수 있을까?</span><span lang="en">Can a small model change its behavior through feedback?</span></li>
+      <li><span lang="ko">말을 자연스럽게 하는 것과 뜻을 이해하는 것은 얼마나 다를까?</span><span lang="en">How far apart are speaking smoothly and understanding?</span></li>
+      <li><span lang="ko">AI의 도움을 받으면 혼자서 어느 정도의 AI를 만들 수 있을까?</span><span lang="en">With help from AI, how much of an AI can one person make?</span></li>
+      <li><span lang="ko">실패한 답도 다음을 위한 자료가 될 수 있을까?</span><span lang="en">Can a failed answer be useful for what comes next?</span></li>
+    </ul>
+    <p><span lang="ko">Quillhat은 이 질문들의 완벽한 답이 아니라, 직접 해 보고 지켜본 기록이다.</span><span lang="en">Quillhat is not a perfect answer to these questions. It is a record of trying things and watching what happened.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2><span lang="ko">남기는 말</span><span lang="en">A last word</span></h2>
+  <div class="text">
+    <p><span lang="ko">처음에는 그냥 심심해서 시작했습니다. 맥북 한 대로 인공지능을 어디까지 만들 수 있을지 궁금했습니다.</span><span lang="en">I started this simply because I was bored. I wondered how far I could get in making an AI with one MacBook.</span></p>
+    <p><span lang="ko">성능은 그리 뛰어나지 않습니다. 영어로 자연스럽게 대화하거나 동화를 쓰기도 하지만, 고양이가 동물인지도 모르고 제곱근을 물어보면 고대 마법 주문 같은 말을 만들어 내기도 합니다.</span><span lang="en">It is not very good. It can chat in natural English or write a fairy tale, but it doesn't know that a cat is an animal, and when asked for a square root it has been known to answer with something like an ancient spell.</span></p>
+    <p><span lang="ko">그래도 틀린 답을 모아 다시 가르치고, 조금씩 나아지는 모습을 지켜보는 일이 재미있었습니다. 그러다 보니 채팅 사이트를 만들고, 사용량 화면을 만들고, 실제로 돈을 받지도 않는 요금제까지 만들었습니다.</span><span lang="en">Still, it was fun to collect the wrong answers, teach it again and watch it get a little better. One thing led to another: a chat page, a usage page, even plans that nobody ever pays for.</span></p>
+    <p><span lang="ko">대단한 인공지능을 만들었다고 자랑하려는 것은 아닙니다. 평범한 컴퓨터 한 대와 호기심이 어디까지 이어질 수 있는지 직접 확인해 본 작은 실험입니다. 그렇게 Quillhat이 만들어졌습니다.</span><span lang="en">I am not claiming to have made a great AI. This was a small experiment to see for myself how far one ordinary computer and some curiosity can go. That is how Quillhat was made.</span></p>
+    <p class="end"><span lang="ko">그리고 이 모든 이야기의 시작에는 Sidriverttwh.라는, 아무런 뜻도 없는 단어가 있었습니다.</span><span lang="en">And at the beginning of it all was Sidriverttwh., a word that means nothing.</span></p>
+    <p><a class="back" href="/"><span lang="ko">Quillhat으로 돌아가기</span><span lang="en">Back to Quillhat</span></a></p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+  // The word appears the way the model writes: piece by piece. These are its real pieces.
+  document.querySelector("h1").innerHTML = ["S", "id", "ri", "ver", "tt", "w", "h", "."].map((p, i) => `<span aria-hidden="true" style="animation-delay:${400 + i * 170}ms">${p}</span>`).join("");
+  const root = document.documentElement, button = document.getElementById("lang");
+  const label = () => { const ko = root.lang === "ko"; button.textContent = ko ? "English" : "한국어"; button.lang = ko ? "en" : "ko"; };
+  button.onclick = () => {
+    root.lang = root.lang === "ko" ? "en" : "ko";
+    try { localStorage.setItem("wizard.lang", JSON.stringify(root.lang)); } catch {}
+    label();
+  };
+  label();
+}
+</script>
+</body>
+</html>
