@@ -500,6 +500,8 @@ th:first-child, td:first-child { text-align: left; }
     const from = Date.now() - 31 * 24 * 36e5;
     store.set("usage", [...usage().filter(u => u.at > from), { at: Date.now(), model, in: used.input, out: used.output }].slice(-5000));
   }
+  // The models of Quillhat, smallest first. Those that are not on this computer are shown as unavailable.
+  const KNOWN = [["wizard-v1.0-novice", "Wizard v1.0 novice"], ["wizard-v1.0-flash", "Wizard v1.0 flash"], ["wizard-sage", "Wizard sage"]];
   let models = [], running = null, tips = 0, offline = false, loaded = false;
 
   function saveChats() {
@@ -734,7 +736,7 @@ th:first-child, td:first-child { text-align: left; }
     drawWords();
     if (running) stale = true; // An answer that is being written must stay.
     else drawLog();
-    if (!models.length) $("model").replaceChildren(new Option(tr("모델 없음", "No model"), ""));
+    drawModels();
     hint();
     countText();
     calculate();
@@ -755,6 +757,18 @@ th:first-child, td:first-child { text-align: left; }
     $("text").focus();
   }
 
+  function drawModels(want = $("model").value || store.get("model", "")) {
+    const extra = models.filter(m => !KNOWN.some(([id]) => id === m.id)).map(m => [m.id, m.label]);
+    $("model").replaceChildren(...(models.length ? [...KNOWN, ...extra].map(([id, label]) => {
+      const here = models.some(m => m.id === id);
+      const o = new Option(label + (!here ? " (unavailable)" : ""), id);
+      o.disabled = !here;
+      return o;
+    }) : [new Option(tr("모델 없음", "No model"), "")]));
+    const m = models.find(m => m.id === want) || models.find(m => m.id === "wizard-v1.0-flash") || models[0];
+    $("model").value = m ? m.id : "";
+    $("model").disabled = !models.length;
+  }
   async function loadModels() {
     try {
       const res = await fetch("/api/models");
@@ -763,10 +777,7 @@ th:first-child, td:first-child { text-align: left; }
       loaded = true;
       if (JSON.stringify(list) === JSON.stringify(models) && !offline && $("model").options.length) return;
       models = list;
-      const want = $("model").value || store.get("model", "");
-      $("model").replaceChildren(...(models.length ? models.map(m => new Option(m.label, m.id)) : [new Option(tr("모델 없음", "No model"), "")]));
-      if (models.some(m => m.id === want)) $("model").value = want;
-      $("model").disabled = !models.length;
+      drawModels();
       if (offline) { offline = false; hint(); }
     } catch {
       offline = true;
@@ -1072,7 +1083,7 @@ th:first-child, td:first-child { text-align: left; }
   $("form").querySelector(".box").onclick = e => { if (!e.target.closest("button, select")) $("text").focus(); };
   $("input").onchange = e => { openFile(e.target.files[0]); e.target.value = ""; };
   $("unfile").onclick = () => { chat.file = null; if (chat.turns.length) saveChats(); hint(); refresh(); };
-  $("model").onchange = () => { store.set("model", $("model").value); refresh(); };
+  $("model").onchange = () => { store.set("model", $("model").value); refresh(); countText(); };
   $("new").onclick = () => show(fresh());
   $("more").onclick = () => { tips = (tips + 1) % TIPS.length; refresh(); };
   const toggle = closed => { document.body.classList.toggle("closed", closed); if (innerWidth > 760) store.set("closed", closed); refresh(); };
