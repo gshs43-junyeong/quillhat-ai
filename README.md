@@ -72,7 +72,7 @@ To chat in the terminal instead, run `./quillhat chat` in the downloaded folder,
 | Writes on an M2 MacBook | About 280 pieces a second | About 280 pieces a second | About 620 pieces a second |
 | Our v1.1 exam, 1,180 answers | 58% right | 19% right | 19% right |
 | Our v1.0 exam, 160 questions | 140 right | 131 right | 128 right |
-| More | [Intro](https://quillhat-ai.pages.dev/#flash_v1.1) | [Intro](https://quillhat-ai.pages.dev/#flash_v1.0), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-flash) | [Intro](https://quillhat-ai.pages.dev/#novice_v1.0), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-novice) |
+| More | [Intro](https://quillhat-ai.pages.dev/#flash_v1.1), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.1-flash) | [Intro](https://quillhat-ai.pages.dev/#flash_v1.0), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-flash) | [Intro](https://quillhat-ai.pages.dev/#novice_v1.0), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-novice) |
 
 Both exams were run again on 2026-12-27 with the same program. We wrote them ourselves, so they suit the kinds of question the models learned. The v1.0 exam is in the mould of the examples that taught the v1.0 models. The intro site compares the three models with GPT-U-20M-Instruct and GPT-2 small on the same exam.
 
