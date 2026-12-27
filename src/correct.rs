@@ -9,6 +9,28 @@ const DENIALS: &[&str] = &[
 const NOTHING: &[&str] = &["ok", "okay", "fine", "good", "great", "alright", "nothing", "not", "no", "yes", "true", "false", "wrong", "right", "because", "just", "so", "too"];
 const PERSONAL: &[&str] = &["i", "i'm", "me", "my", "mine", "you", "you're", "your", "yours", "we", "our", "us", "that", "this", "what"];
 
+const SAID: &str = "Sorry, my mistake! You said";
+
+/// Whether the program should give `answer`, a correction of the AI. `earlier` is the person's message
+/// before it, `said` is the AI's reply to that. When the person asked something and the AI answered,
+/// "No, it's Osaka." is about a fact, and the person can be wrong too, so the AI decides. What the
+/// person said about themselves ("No, I said pancakes.") stays the program's, and so does an answer
+/// that the AI did not know.
+pub fn fits(answer: &str, earlier: &str, said: Option<&str>) -> bool {
+    answer.starts_with(SAID) || !asks(earlier) || said.is_none_or(unsure)
+}
+
+fn asks(text: &str) -> bool {
+    const WORDS: &[&str] = &["what", "what's", "who", "who's", "where", "when", "which", "why", "how", "is", "are", "was", "were", "do", "does", "did", "can", "name", "tell"];
+    let t = text.trim().replace('\u{2019}', "'").to_lowercase();
+    t.ends_with('?') || t.split_whitespace().next().is_some_and(|w| WORDS.contains(&w.trim_end_matches([',', ':'])))
+}
+
+fn unsure(text: &str) -> bool {
+    let t = text.replace('\u{2019}', "'").to_lowercase();
+    ["don't know", "not sure", "no idea", "can't tell", "what do you think", "what is it", "what's the answer"].iter().any(|s| t.contains(s))
+}
+
 /// `text` without `start`, when a word ends there. Upper and lower case are the same.
 fn after<'a>(text: &'a str, start: &str) -> Option<&'a str> {
     let head = text.get(..start.len())?;
@@ -43,7 +65,7 @@ pub fn answer(message: &str) -> Option<String> {
     }
     if let Some(r) = after(rest, "i said") {
         let said = before_not(r).or_else(|| thing(r))?;
-        return Some(format!("Sorry, my mistake! You said {said}."));
+        return Some(format!("{SAID} {said}."));
     }
     if let Some(r) = after(rest, "the answer is") {
         return Some(format!("Thank you for telling me! The answer is {}.", thing(r)?));
@@ -101,5 +123,19 @@ mod tests {
         ] {
             assert_eq!(answer(m), None, "{m}");
         }
+    }
+
+    #[test]
+    fn leaves_a_fact_to_the_ai_after_it_answered() {
+        let fits = |m: &str, earlier: &str, said: &str| fits(&answer(m).unwrap(), earlier, Some(said));
+        // The person can be wrong about a fact.
+        assert!(!fits("No, it's Osaka.", "What is the capital of Japan?", "The capital of Japan is Tokyo."));
+        assert!(!fits("Wrong, it's 11.", "what is 9 plus 1", "9 plus 1 is 10."));
+        assert!(!fits("the answer is Paris", "Trivia time! What is the capital of France?", "It's Lyon."));
+        // What the person said about themselves, and an answer that the AI did not know.
+        assert!(fits("No, I said pancakes.", "What should I eat?", "How about pizza?"));
+        assert!(fits("That's wrong. It's New Delhi.", "What is the capital of India?", "I don't know. What is it?"));
+        assert!(fits("Not hockey. Basketball!", "I watched a game today.", "Nice! Do you like hockey?"));
+        assert!(fits("No, it's Tuesday.", "The test is on Tuesday.", "Good luck on Monday!"));
     }
 }

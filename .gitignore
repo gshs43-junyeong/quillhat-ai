@@ -6,5 +6,6 @@
 /models/*
 !/models/wizard-v1.0-flash
 !/models/wizard-v1.0-novice
+!/models/wizard-v1.1-flash
 optimizer.safetensors
 .DS_Store

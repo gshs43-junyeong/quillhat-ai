@@ -1,6 +1,10 @@
 # Quillhat
 
-Quillhat is a small English chat AI that runs on your own Mac. Its two models, **Wizard v1.0 flash** (17.3 million parameters) and the smaller **Wizard v1.0 novice** (5.2 million), are not built on other models. They started out knowing nothing and were trained on one MacBook, in Rust: flash for 6 hours and 12 minutes, novice for 1 hour and 20 minutes.
+Quillhat is a small English chat AI that runs on your own Mac. Its models are not built on other models. They started out knowing nothing and were trained on one MacBook, in Rust:
+
+- **Wizard v1.1 flash** (17.3 million parameters), the newest: trained for 14 hours on 2.5 times as much text as v1.0, plus 80 minutes of reinforcement learning. It remembers what you said earlier and is not easily talked out of a right answer.
+- **Wizard v1.0 flash** (17.3 million), the first model, trained for 6 hours and 12 minutes.
+- **Wizard v1.0 novice** (5.2 million), smaller and twice as fast, trained for 1 hour and 20 minutes.
 
 **[See the intro site](https://quillhat-ai.pages.dev)**
 
@@ -14,7 +18,7 @@ You need a Mac with Apple silicon. Paste this line into Terminal:
 curl -fL https://github.com/gshs43-junyeong/quillhat-ai/releases/latest/download/Quillhat-mac.zip -o /tmp/Quillhat.zip && unzip -oq /tmp/Quillhat.zip -d ~ && open ~/Quillhat/Quillhat.command
 ```
 
-It downloads Quillhat (90 MB) to the `Quillhat` folder in your home folder and opens the chat in your browser. Next time, double-click `Quillhat.command` in that folder. The same line also updates Quillhat.
+It downloads Quillhat (154 MB) to the `Quillhat` folder in your home folder and opens the chat in your browser. Next time, double-click `Quillhat.command` in that folder. The same line also updates Quillhat.
 
 You can also get the ZIP file from [Releases](https://github.com/gshs43-junyeong/quillhat-ai/releases/latest). Quillhat is not signed with an Apple developer account, so macOS may block a ZIP file that was downloaded with a browser.
 
@@ -54,22 +58,25 @@ To chat in the terminal instead, run `./quillhat chat` in the downloaded folder,
 
 ## The models
 
-[![The intro of Wizard v1.0 flash, with a wizard hat drawn from its real parameter values](docs/model.png)](https://quillhat-ai.pages.dev/#model)
+[![The intro of Wizard v1.0 flash, with a wizard hat drawn from its real parameter values](docs/model.png)](https://quillhat-ai.pages.dev/#flash_v1.1)
 
-| | Wizard v1.0 flash | Wizard v1.0 novice |
-|---|---|---|
-| Good for | Choosing between things, standing by a correct answer | Quick, light chat |
-| Design | Transformer, 8 layers, width 384, 6 attention heads | Transformer, 4 layers, width 256, 4 attention heads |
-| Parameters | 17,301,504 (69 MB) | 5,243,904 (21 MB) |
-| Word pieces it knows | 8,192 | 8,192 |
-| Reads at once | 512 pieces | 512 pieces |
-| Training text | About 39.9 million pieces | The same text, read about twice |
-| Training time | Training 4 h 50 min, reinforcement learning 1 h 22 min | Training 1 h, reinforcement learning 20 min |
-| Writes on an M2 MacBook | About 280 pieces a second | About 620 pieces a second |
-| Our exam of 160 questions | 141 right | 130 right |
-| More | [Intro](https://quillhat-ai.pages.dev/#model), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-flash) | [Intro](https://quillhat-ai.pages.dev/#novice), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-novice) |
+| | Wizard v1.1 flash | Wizard v1.0 flash | Wizard v1.0 novice |
+|---|---|---|---|
+| Good for | Remembering what you said, standing by a correct answer, simple facts | Choosing between things | Quick, light chat |
+| Design | Transformer, 8 layers, width 384, 6 attention heads | The same as v1.1 flash | Transformer, 4 layers, width 256, 4 attention heads |
+| Parameters | 17,301,504 (69 MB) | 17,301,504 (69 MB) | 5,243,904 (21 MB) |
+| Word pieces it knows | 8,192 | 8,192 | 8,192 |
+| Reads at once | 512 pieces | 512 pieces | 512 pieces |
+| Training text | About 98.9 million pieces, read 3.4 times | About 39.9 million pieces | The same as v1.0 flash, read about twice |
+| Training time | Training 14 h, reinforcement learning 80 min | Training 4 h 50 min, reinforcement learning 1 h 22 min | Training 1 h, reinforcement learning 20 min |
+| Writes on an M2 MacBook | About 280 pieces a second | About 280 pieces a second | About 620 pieces a second |
+| Our v1.1 exam, 1,180 answers | 58% right | 19% right | 19% right |
+| Our v1.0 exam, 160 questions | 140 right | 131 right | 128 right |
+| More | [Intro](https://quillhat-ai.pages.dev/#flash_v1.1) | [Intro](https://quillhat-ai.pages.dev/#flash_v1.0), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-flash) | [Intro](https://quillhat-ai.pages.dev/#novice_v1.0), [Hugging Face](https://huggingface.co/gshs43-junyeong/wizard-v1.0-novice) |
 
-The intro pages show real answers, the training, exam results and typical mistakes. Choose the model in the menu next to the message box.
+Both exams were run again on 2026-12-27 with the same program. We wrote them ourselves, so they suit the kinds of question the models learned. The v1.0 exam is in the mould of the examples that taught the v1.0 models. The intro site compares the three models with GPT-U-20M-Instruct and GPT-2 small on the same exam.
+
+The intro pages show real answers, the training, exam results and typical mistakes. Choose the model in the menu next to the message box; Wizard v1.1 flash is the first choice, and the older models are under "More models".
 
 ## License
 

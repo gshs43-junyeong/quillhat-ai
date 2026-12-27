@@ -1,0 +1,8 @@
+{
+  "vocab": 8192,
+  "ctx": 512,
+  "dim": 384,
+  "layers": 8,
+  "heads": 6,
+  "hidden": 1024
+}

@@ -38,14 +38,16 @@ pub struct SourceInfo {
     weight_end: f64,
 }
 
-pub const SOURCES: [SourceInfo; 7] = [
-    SourceInfo { name: "soda", weight_start: 0.50, weight_end: 0.23 },
-    SourceInfo { name: "persona", weight_start: 0.15, weight_end: 0.17 },
-    SourceInfo { name: "everyday", weight_start: 0.07, weight_end: 0.24 },
-    SourceInfo { name: "mine", weight_start: 0.02, weight_end: 0.09 },
-    SourceInfo { name: "file", weight_start: 0.14, weight_end: 0.14 },
-    SourceInfo { name: "story", weight_start: 0.10, weight_end: 0.12 },
-    SourceInfo { name: "ask", weight_start: 0.02, weight_end: 0.03 },
+pub const SOURCES: [SourceInfo; 9] = [
+    SourceInfo { name: "soda", weight_start: 0.43, weight_end: 0.28 },
+    SourceInfo { name: "persona", weight_start: 0.10, weight_end: 0.12 },
+    SourceInfo { name: "everyday", weight_start: 0.05, weight_end: 0.10 },
+    SourceInfo { name: "mine", weight_start: 0.01, weight_end: 0.03 },
+    SourceInfo { name: "file", weight_start: 0.12, weight_end: 0.10 },
+    SourceInfo { name: "story", weight_start: 0.10, weight_end: 0.10 },
+    SourceInfo { name: "ask", weight_start: 0.02, weight_end: 0.04 },
+    SourceInfo { name: "skill", weight_start: 0.10, weight_end: 0.16 },
+    SourceInfo { name: "fact", weight_start: 0.07, weight_end: 0.07 },
 ];
 
 const MINE: usize = 3;
@@ -577,6 +579,8 @@ pub fn prepare(data: &Path, vocab_size: Option<usize>, new_words: bool) -> Resul
                     .map(|t| (write::make_chats(&t, &mut StdRng::seed_from_u64(7)), vec![]))
                     .map_err(Into::into),
                 "ask" => load_ask(p).map(|c| (c, vec![])),
+                // Chats in the format of `my_chats.txt`, made by `tools/v1.1/generate.py`.
+                "skill" | "fact" => fs::read_to_string(p).map_err(Into::into).and_then(|t| parse_mine(&t)).map(|c| (c, vec![])),
                 _ => return None,
             };
             Some(chats.with_context(|| format!("in {}", p.display())).map(|c| (i, c)))

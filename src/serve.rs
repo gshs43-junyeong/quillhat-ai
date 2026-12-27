@@ -181,12 +181,8 @@ impl Server {
         let dir = self.models.join(&req.model);
         let last = req.messages.last().map_or("", |m| m);
 
-        let mut session = Session::default();
         let name: String = req.name.trim().chars().filter(|c| !c.is_control()).take(30).collect();
-        session.name = Some(name).filter(|n| !n.is_empty());
-        for (i, m) in req.messages.iter().enumerate() {
-            if i + 1 == req.messages.len() { session.say(m) } else { session.turns.push(m.clone()) }
-        }
+        let mut session = Session::from_messages(Some(name).filter(|n| !n.is_empty()), &req.messages);
         if !req.file.trim().is_empty() {
             session.file = Some(Document::new(&req.file)).filter(|d| !d.is_empty());
         }

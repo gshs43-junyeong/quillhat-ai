@@ -160,13 +160,13 @@ pub fn is_foreign(text: &str) -> bool {
 }
 
 /// What the program answers by itself, because the AI is too small to do it reliably. `earlier` is
-/// the question before this one.
-pub fn sure_answer(question: &str, earlier: Option<&str>, file: Option<&Document>) -> Option<String> {
+/// the question before this one, `said` the AI's answer to it.
+pub fn sure_answer(question: &str, earlier: Option<&str>, said: Option<&str>, file: Option<&Document>) -> Option<String> {
     let in_file = file.and_then(|f| file::about(question, &f.passage(question)));
     calc::answer(question)
         .or_else(|| calc::correction(earlier?, question))
         .or_else(|| dictionary::answer(question).filter(|_| in_file != Some(true)))
-        .or_else(|| correct::answer(question).filter(|_| earlier.is_some()))
+        .or_else(|| correct::answer(question).filter(|a| earlier.is_some_and(|e| correct::fits(a, e, said))))
         .or_else(|| match file {
             None => file::without(question).map(str::to_string),
             Some(f) => match in_file? {
@@ -193,6 +193,16 @@ pub struct Session {
 }
 
 impl Session {
+    /// A conversation from the chat page: `name` from the settings, then the messages, the human's
+    /// first. A name that the human states in the chat ("My name is Sam.") counts from there on.
+    pub fn from_messages(name: Option<String>, messages: &[String]) -> Self {
+        let mut s = Session { name, ..Session::default() };
+        for (i, m) in messages.iter().enumerate() {
+            if i % 2 == 0 { s.say(m) } else { s.turns.push(m.clone()) }
+        }
+        s
+    }
+
     /// Adds a message of the human, and remembers the name if it is stated there.
     pub fn say(&mut self, text: &str) {
         if let Some(n) = names::stated(text) {
@@ -214,6 +224,11 @@ impl Session {
         self.turns.get(i.checked_sub(2)?).map(String::as_str)
     }
 
+    /// The AI's answer just before message `i`.
+    fn said(&self, i: usize) -> Option<&str> {
+        self.turns.get(i.checked_sub(1)?).map(String::as_str)
+    }
+
     /// Whether the program answered message `i`. The AI does not see such answers, because the
     /// dictionary and numbers confuse what it says next.
     fn by_program(&self, i: usize) -> bool {
@@ -221,7 +236,7 @@ impl Session {
         if correct::answer(question).as_ref() == Some(answer) {
             return false; // It says something about the conversation.
         }
-        answer == file::MISSING || sure_answer(question, self.earlier(i), None).as_ref() == Some(answer)
+        answer == file::MISSING || sure_answer(question, self.earlier(i), self.said(i), None).as_ref() == Some(answer)
     }
 
     /// The tokens that the AI continues. The oldest messages are left out until they fit in `room`.
@@ -273,7 +288,7 @@ impl Session {
         ensure!(self.turns.len() % 2 == 1, "there is no message to answer");
         let passage = self.passage();
         let question = self.turns.last().map_or("", |t| t);
-        let sure = names::answer(question, self.name.as_deref()).or_else(|| sure_answer(question, self.earlier(self.turns.len() - 1), self.file.as_ref()));
+        let sure = names::answer(question, self.name.as_deref()).or_else(|| sure_answer(question, self.earlier(self.turns.len() - 1), self.said(self.turns.len() - 1), self.file.as_ref()));
         if let Some(a) = sure {
             let input = self.prompt(tok, passage.as_deref(), model.cfg.ctx - s.max_tokens).len();
             let usage = Usage { input, output: tok.encode(&a).len() };
@@ -447,6 +462,21 @@ mod tests {
             out.push(t);
         }
         assert_eq!(tok.decode(&out, ""), "The file says: Tom likes tea.");
+    }
+
+    #[test]
+    fn a_name_stated_earlier_in_the_chat_counts() {
+        let m = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let s = Session::from_messages(None, &m(&["My name is Sam.", "Nice to meet you, Sam!", "What is my name?"]));
+        assert_eq!(names::answer(s.turns.last().unwrap(), s.name.as_deref()).as_deref(), Some("Your name is Sam."));
+        // The name from the settings, until the chat says otherwise.
+        let s = Session::from_messages(Some("Mina".into()), &m(&["Hi!", "Hello!", "What is my name?"]));
+        assert_eq!(s.name.as_deref(), Some("Mina"));
+        let s = Session::from_messages(Some("Mina".into()), &m(&["Call me Jo.", "Okay, Jo!", "What is my name?"]));
+        assert_eq!(s.name.as_deref(), Some("Jo"));
+        // The AI's own words name nobody.
+        let s = Session::from_messages(None, &m(&["Hi!", "Hi, I'm Wizard. My name is Wizard.", "What is my name?"]));
+        assert_eq!(s.name, None);
     }
 
     #[test]

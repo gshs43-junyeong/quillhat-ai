@@ -1,8 +1,10 @@
-Quillhat now comes with a second model, **Wizard v1.0 novice**. It has 5.2 million parameters, less than a third of Wizard v1.0 flash, and writes about twice as fast. In short everyday chats the two are about equally good. Flash is better at choosing between things and at standing by a correct answer.
+Quillhat now comes with **Wizard v1.1 flash**. It has the same 17.3 million parameters as v1.0 flash, but it was taught again from scratch: for 14 hours on 2.5 times as much text, then 80 minutes of reinforcement learning. On our exam of 1,180 answers it gets 58% right, against 19% for v1.0 flash.
 
-- Choose the model in the menu next to the message box. Flash is still the first choice.
-- Models that are not on your Mac are shown as unavailable. Wizard sage is planned and does not exist yet.
-- Read about novice, with its real answers and mistakes: https://quillhat-ai.pages.dev/#novice
+- It remembers what you told it earlier in the chat, and it is not easily talked out of a right answer.
+- It knows more simple facts, but still gets about two of three wrong. Use it for fun, not for anything important.
+- Wizard v1.1 flash is the first choice in the model menu. The v1.0 models are under "More models".
+- A name you give in the chat ("My name is Sam.") is now remembered for the rest of the chat.
+- The intro site compares it with v1.0 and with two other small models: https://quillhat-ai.pages.dev/#flash_v1.1
 
 You need a Mac with Apple silicon. Paste this line into Terminal:
 

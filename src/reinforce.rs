@@ -47,6 +47,10 @@ const RATED_ROWS: usize = 2;
 const TEST_QUESTIONS: usize = 60;
 /// How strongly the answers are held to what the model said before.
 const KEEP: f32 = 0.15;
+/// After a test that is not better, the model learns at half the speed, but never slower than this
+/// part of the first speed. Without it, five bad tests in a row left 1/128 and the rest of the time
+/// did almost nothing (2026-12-27).
+const SLOWEST: f64 = 1.0 / 8.0;
 /// Limits for a version that gets saved: the test loss may rise by this much, and the reward may
 /// fall by this much while the model learns the user's ratings.
 const MAX_FORGET: f32 = 0.1;
@@ -311,7 +315,8 @@ impl Rated {
     fn new(r: Rating, tok: &Tokenizer) -> Option<Self> {
         let file = r.source.as_deref().map(Document::new);
         let earlier = r.messages.len().checked_sub(3).map(|i| r.messages[i].as_str());
-        if sure_answer(r.messages.last()?, earlier, file.as_ref()).is_some() {
+        let said = r.messages.len().checked_sub(2).map(|i| r.messages[i].as_str());
+        if sure_answer(r.messages.last()?, earlier, said, file.as_ref()).is_some() {
             return None; // That was the program, not the AI.
         }
         let names: Vec<&str> = r.name.iter().map(String::as_str).collect();
@@ -349,7 +354,8 @@ struct Pair {
 impl Pair {
     fn new(l: Lesson, tok: &Tokenizer) -> Option<Self> {
         let earlier = l.messages.len().checked_sub(3).map(|i| l.messages[i].as_str());
-        if sure_answer(l.messages.last()?, earlier, None).is_some() {
+        let said = l.messages.len().checked_sub(2).map(|i| l.messages[i].as_str());
+        if sure_answer(l.messages.last()?, earlier, said, None).is_some() {
             return None; // The program answers this.
         }
         let session = Session { name: None, file: None, turns: l.messages };
@@ -524,7 +530,7 @@ pub fn reinforce(o: &Options, dev: &Device) -> Result<()> {
                 // Try again from the best version, more carefully.
                 model = train::load_model(if saved { &o.out } else { &o.from }, dev)?.0;
                 opt = AdamW::new(&model)?;
-                (lr, step) = (lr / 2.0, 0);
+                (lr, step) = ((lr / 2.0).max(o.lr * SLOWEST), 0);
             }
             (last_check, last_log) = (Instant::now(), Instant::now());
         }

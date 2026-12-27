@@ -110,11 +110,13 @@ textarea::placeholder { color: var(--soft); }
 .tools .act span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tools .act small { padding: 1px 7px; border-radius: 6px; background: var(--raise); font-size: 12px; }
 .tools .gap { flex: 1; }
-.model { position: relative; display: flex; align-items: center; border-radius: 10px; font-size: 14px; }
-.model:hover { background: var(--raise); }
+.model { display: flex; align-items: center; gap: 6px; max-width: 54vw; height: 40px; padding: 0 9px 0 12px; border-radius: 10px; font-size: 14px; }
+.model:hover, .model[aria-expanded="true"] { background: var(--raise); }
+.model:disabled { cursor: default; background: none; }
+.model span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model svg { width: 15px; flex: none; color: var(--soft); }
 select { appearance: none; field-sizing: content; max-width: 54vw; height: 40px; padding: 0 30px 0 12px; border: 0; border-radius: 10px; background: none; text-overflow: ellipsis; cursor: pointer; }
 select option { background: var(--box); }
-.model svg { position: absolute; right: 9px; width: 15px; pointer-events: none; color: var(--soft); }
 #send { height: 40px; margin-left: 6px; padding: 0 15px 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 11px; flex: none; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 600; }
 #send svg { width: 18px; stroke-width: 2; }
 #send:hover { background: var(--accent-up); }
@@ -196,6 +198,15 @@ dialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20p
 #me small { display: block; font-size: 12.5px; color: var(--soft); }
 #account { left: 10px; bottom: 68px; width: 240px; }
 #chatmenu { width: 170px; }
+#models { width: 250px; max-height: min(420px, 70vh); overflow-y: auto; }
+#models small { color: var(--soft); font-size: 12.5px; }
+#models .tick { width: 17px; flex: none; visibility: hidden; color: var(--ink); }
+#models [aria-checked="true"] .tick { visibility: visible; }
+#models .row:disabled { opacity: .45; cursor: default; }
+#models .row:disabled:hover { background: none; }
+#models hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--line); }
+#models .more svg { width: 16px; transition: transform .15s; }
+#models .more[aria-expanded="true"] svg { transform: rotate(180deg); }
 [popover] { position: fixed; inset: auto; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--box); color: var(--ink); box-shadow: 0 16px 40px #0004; }
 [popover] .row { color: inherit; text-decoration: none; }
 [popover] .row:hover { background: var(--raise); }
@@ -343,6 +354,7 @@ th:first-child, td:first-child { text-align: left; }
   <button class="row" id="rename" type="button"><svg class="i"><use href="#i-pen"/></svg><span>Rename</span></button>
   <button class="row red" id="delete" type="button"><svg class="i"><use href="#i-bin"/></svg><span>Delete</span></button>
 </div>
+<div id="models" popover role="menu" aria-label="Choose a model"></div>
 <div id="toast" role="status"></div>
 <div id="shade"></div>
 
@@ -362,7 +374,7 @@ th:first-child, td:first-child { text-align: left; }
       <div class="file" id="file" hidden><svg class="i"><use href="#i-file"/></svg><span id="filename"></span><button class="icon" id="unfile" type="button" aria-label="Remove file"><svg class="i"><use href="#i-x"/></svg></button></div>
       <textarea id="text" rows="1" placeholder="Type a message" aria-label="Message"></textarea>
       <div class="tools">
-        <span class="model"><select id="model" aria-label="Choose a model"></select><svg class="i"><use href="#i-down"/></svg></span>
+        <button class="model" id="model" type="button" popovertarget="models" aria-haspopup="menu" aria-expanded="false"><span id="modelname"></span><svg class="i"><use href="#i-down"/></svg></button>
         <span id="count" aria-live="off"></span>
         <span class="gap"></span>
         <button class="act" data-do="file" type="button" aria-label="Upload a .txt file"><svg class="i"><use href="#i-file"/></svg><span class="wide">Attach .txt</span></button>
@@ -445,7 +457,7 @@ th:first-child, td:first-child { text-align: left; }
   const EN = {
     "메뉴": "Menu", "사이드바 닫기": "Close sidebar", "사이드바 열기": "Open sidebar", "새 채팅": "New chat", "지난 채팅": "Past chats",
     "사용량": "Usage", "설정": "Settings", "Quillhat 소개": "About Quillhat", "이름 바꾸기": "Rename", "삭제": "Delete",
-    "영어로 대화할 수 있어요.": "Let's chat in English.", "파일 빼기": "Remove file", "영어로 메시지를 입력하세요": "Type a message", "메시지": "Message", "모델 선택": "Choose a model",
+    "영어로 대화할 수 있어요.": "Let's chat in English.", "파일 빼기": "Remove file", "영어로 메시지를 입력하세요": "Type a message", "메시지": "Message", "모델 선택": "Choose a model", "더 많은 모델": "More models",
     ".txt 파일 올리기": "Upload a .txt file", ".txt 첨부": "Attach .txt", "내 이름 바꾸기": "Change your name", "보내기": "Send",
     "이렇게 말을 걸어 보세요": "Try saying", "다른 예시": "More examples",
     "아직 학습된 모델이 없습니다. 터미널에서": "There is no trained model yet. Run", "로 학습하면 여기에 나타납니다.": "in the terminal to train one, and it will show up here.",
@@ -501,8 +513,19 @@ th:first-child, td:first-child { text-align: left; }
     store.set("usage", [...usage().filter(u => u.at > from), { at: Date.now(), model, in: used.input, out: used.output }].slice(-5000));
   }
   // The models of Quillhat, smallest first. Those that are not on this computer are shown as unavailable.
-  const KNOWN = [["wizard-v1.0-novice", "Wizard v1.0 novice"], ["wizard-v1.0-flash", "Wizard v1.0 flash"], ["wizard-sage", "Wizard sage"]];
-  let models = [], running = null, tips = 0, offline = false, loaded = false;
+  const KNOWN = [["wizard-v1.0-novice", "Wizard v1.0 novice"], ["wizard-v1.0-flash", "Wizard v1.0 flash"], ["wizard-v1.1-flash", "Wizard v1.1 flash"], ["wizard-sage", "Wizard sage"]];
+  let models = [], running = null, tips = 0, offline = false, loaded = false, chosen = "", moreOpen = false;
+  // "wizard-v1.1-flash-1h" is in the family "wizard flash", version 1.1, with "1h" after it.
+  function family(id) {
+    const m = /^(.+?)-v(\d+(?:\.\d+)*)-([^-]+)(?:-(.+))?$/.exec(id);
+    return m ? { key: m[1] + " " + m[3], v: m[2].split(".").map(Number), extra: m[4] || "" } : { key: id, v: [], extra: "" };
+  }
+  // Above 0 when `a` is newer than `b`. The model itself comes before a test run of the same version.
+  function newer(a, b) {
+    const x = family(a), y = family(b);
+    for (let i = 0; i < Math.max(x.v.length, y.v.length); i++) if ((x.v[i] || 0) !== (y.v[i] || 0)) return (x.v[i] || 0) - (y.v[i] || 0);
+    return !x.extra - !y.extra;
+  }
 
   function saveChats() {
     chats = chats.slice(0, MAX_CHATS);
@@ -599,7 +622,7 @@ th:first-child, td:first-child { text-align: left; }
   }
 
   async function countTokens(text, pieces) {
-    const res = await fetch("/api/tokens", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: $("model").value, text, pieces }) });
+    const res = await fetch("/api/tokens", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: chosen, text, pieces }) });
     if (!res.ok) throw new Error();
     return res.json();
   }
@@ -627,7 +650,7 @@ th:first-child, td:first-child { text-align: left; }
     if (r && r.count > (r.pieces || []).length && !r.error) $("pieces").append(" …");
   });
 
-  const current = () => models.find(m => m.id === $("model").value);
+  const current = () => models.find(m => m.id === chosen);
 
   function refresh() {
     const home = !$("log").childElementCount;
@@ -757,17 +780,57 @@ th:first-child, td:first-child { text-align: left; }
     $("text").focus();
   }
 
-  function drawModels(want = $("model").value || store.get("model", "")) {
-    const extra = models.filter(m => !KNOWN.some(([id]) => id === m.id)).map(m => [m.id, m.label]);
-    $("model").replaceChildren(...(models.length ? [...KNOWN, ...extra].map(([id, label]) => {
-      const here = models.some(m => m.id === id);
-      const o = new Option(label + (!here ? " (unavailable)" : ""), id);
-      o.disabled = !here;
-      return o;
-    }) : [new Option(tr("모델 없음", "No model"), "")]));
-    const m = models.find(m => m.id === want) || models.find(m => m.id === "wizard-v1.0-flash") || models[0];
-    $("model").value = m ? m.id : "";
+  // The newest model of each family is in the menu. The older ones on this computer are under "More models".
+  function drawModels(want = chosen || store.get("model", "")) {
+    const all = [...KNOWN, ...models.filter(m => !KNOWN.some(([id]) => id === m.id)).map(m => [m.id, m.label])];
+    const families = new Map();
+    for (const [id, label] of all) {
+      const key = family(id).key, here = models.find(m => m.id === id);
+      families.set(key, [...(families.get(key) || []), { id, label: here ? here.label : label, here }]);
+    }
+    const top = [], old = [];
+    for (const list of families.values()) {
+      list.sort((a, b) => newer(b.id, a.id));
+      const first = list.find(x => x.here) || list[0];
+      top.push(first);
+      old.push(...list.filter(x => x !== first && x.here));
+    }
+    const main = models.filter(m => top.some(x => x.id === m.id));
+    const m = models.find(m => m.id === want) || main.find(m => /\bflash\b/i.test(m.label)) || main[0] || models[0];
+    chosen = m ? m.id : "";
+    $("modelname").textContent = m ? m.label : tr("모델 없음", "No model");
     $("model").disabled = !models.length;
+    if (!models.length) $("models").hidePopover();
+
+    const item = x => {
+      const b = make("button", { type: "button", className: "row", disabled: !x.here, onclick: () => pick(x.id) },
+        make("span", { textContent: x.label }),
+        make("small", { textContent: !x.here ? tr("준비 중", "Coming soon") : (x.here.params / 1e6).toFixed(1) + "M" }));
+      b.insertAdjacentHTML("beforeend", '<svg class="i tick"><use href="#i-check"/></svg>');
+      b.setAttribute("role", "menuitemradio");
+      b.setAttribute("aria-checked", x.id === chosen);
+      return b;
+    };
+    const open = moreOpen || old.some(x => x.id === chosen);
+    const box = make("div", { hidden: !open }, ...old.map(item));
+    const more = make("button", { type: "button", className: "row more", onclick: () => {
+      moreOpen = box.hidden;
+      box.hidden = !moreOpen;
+      more.setAttribute("aria-expanded", moreOpen);
+      if (moreOpen) box.querySelector("button:not(:disabled)")?.focus();
+    } }, make("span", { textContent: tr("더 많은 모델", "More models") }));
+    more.insertAdjacentHTML("beforeend", '<svg class="i"><use href="#i-down"/></svg>');
+    more.setAttribute("aria-expanded", open);
+    $("models").replaceChildren(...top.map(item), ...(old.length ? [make("hr"), more, box] : []));
+  }
+  function pick(id) {
+    $("models").hidePopover();
+    const m = models.find(m => m.id === id);
+    if (!m || id === chosen) return;
+    store.set("model", id);
+    drawModels(id);
+    refresh();
+    countText();
   }
   async function loadModels() {
     try {
@@ -775,7 +838,7 @@ th:first-child, td:first-child { text-align: left; }
       if (!res.ok) throw new Error();
       const list = await res.json();
       loaded = true;
-      if (JSON.stringify(list) === JSON.stringify(models) && !offline && $("model").options.length) return;
+      if (JSON.stringify(list) === JSON.stringify(models) && !offline && $("models").childElementCount) return;
       models = list;
       drawModels();
       if (offline) { offline = false; hint(); }
@@ -973,7 +1036,7 @@ th:first-child, td:first-child { text-align: left; }
         headers: { "Content-Type": "application/json" },
         signal: mine.signal,
         body: JSON.stringify({
-          model: $("model").value, name, file: here.file ? here.file.text : "",
+          model: chosen, name, file: here.file ? here.file.text : "",
           messages: [...before.flatMap(t => [t.user, t.bot]), text],
         }),
       });
@@ -1083,7 +1146,26 @@ th:first-child, td:first-child { text-align: left; }
   $("form").querySelector(".box").onclick = e => { if (!e.target.closest("button, select")) $("text").focus(); };
   $("input").onchange = e => { openFile(e.target.files[0]); e.target.value = ""; };
   $("unfile").onclick = () => { chat.file = null; if (chat.turns.length) saveChats(); hint(); refresh(); };
-  $("model").onchange = () => { store.set("model", $("model").value); refresh(); countText(); };
+  // The menu opens below the button, or above it when the button is low on the screen.
+  $("model").onclick = () => {
+    const at = $("model").getBoundingClientRect(), menu = $("models").style;
+    menu.left = Math.max(8, Math.min(at.left, innerWidth - 258)) + "px";
+    if (at.top > innerHeight / 2) { menu.top = "auto"; menu.bottom = innerHeight - at.top + 6 + "px"; }
+    else { menu.bottom = "auto"; menu.top = at.bottom + 6 + "px"; }
+  };
+  $("models").ontoggle = e => {
+    const open = e.newState === "open";
+    $("model").setAttribute("aria-expanded", open);
+    if (open) $("models").querySelector('[aria-checked="true"]')?.focus();
+    else if (moreOpen) { moreOpen = false; drawModels(); }
+  };
+  $("models").onkeydown = e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const list = [...$("models").querySelectorAll("button:not(:disabled)")].filter(b => b.checkVisibility());
+    const i = list.indexOf(document.activeElement), step = e.key === "ArrowDown" ? 1 : -1;
+    list[(i + step + list.length) % list.length]?.focus();
+  };
   $("new").onclick = () => show(fresh());
   $("more").onclick = () => { tips = (tips + 1) % TIPS.length; refresh(); };
   const toggle = closed => { document.body.classList.toggle("closed", closed); if (innerWidth > 760) store.set("closed", closed); refresh(); };
