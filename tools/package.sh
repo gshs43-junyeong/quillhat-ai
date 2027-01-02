@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the downloads, ready to start without Rust: the program, the pages and the models.
-#   Quillhat-<system>.zip        all the models
-#   Quillhat-<system>-lite.zip   only the newest model, Wizard v1.2 flash
+#   Quillhat-<system>.zip                all the models
+#   Quillhat-<system>-newest.zip         the newest model of each family: v1.2 flash and v1.0 novice
+#   Quillhat-<system>-<model>.zip        only that model, as in Quillhat-mac-wizard-v1.1-flash.zip
 # <system> is mac, or windows in Git Bash on Windows.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,5 +31,7 @@ pack() { # the name of the download, then its models
     (cd $out/$name && zip -qrX ../$name.zip Quillhat)
   fi
 }
-pack Quillhat-$system wizard-v1.0-flash wizard-v1.0-novice wizard-v1.1-flash wizard-v1.2-flash
-pack Quillhat-$system-lite wizard-v1.2-flash
+all="wizard-v1.0-flash wizard-v1.0-novice wizard-v1.1-flash wizard-v1.2-flash"
+pack Quillhat-$system $all
+pack Quillhat-$system-newest wizard-v1.2-flash wizard-v1.0-novice
+for m in $all; do pack Quillhat-$system-$m $m; done

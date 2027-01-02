@@ -21,12 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: tools/package.sh
-      - name: Try the lite download on the processor
+      - name: Try the download of v1.2 flash on the processor
         working-directory: target/package
         env:
           QUILLHAT_CPU: "1"
         run: |
-          cd Quillhat-*-lite/Quillhat
+          cd Quillhat-*-wizard-v1.2-flash/Quillhat
           ./quillhat --version
           ./quillhat serve --no-open --port 8090 &
           sleep 5

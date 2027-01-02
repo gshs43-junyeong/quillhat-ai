@@ -27,7 +27,17 @@ curl.exe -fL https://github.com/gshs43-junyeong/quillhat-ai/releases/latest/down
 
 It downloads Quillhat (245 MB) to the `Quillhat` folder in your home folder and opens the chat in your browser. Next time, double-click `Quillhat.command` (on Windows `Quillhat.cmd`) in that folder. The same line also updates Quillhat.
 
-**Only the newest model:** put `-lite` before `.zip` in the line, as in `Quillhat-mac-lite.zip`. That download is 97 MB and has only Wizard v1.2 flash; the other models are shown as unavailable.
+**Fewer models:** to get less than all four models, put one of these before `.zip` in the line. The models that are not downloaded are shown as unavailable.
+
+| Put in | Models | Size |
+|---|---|---|
+| `-newest` | Wizard v1.2 flash and v1.0 novice, the newest of each family | 117 MB |
+| `-wizard-v1.2-flash` | Only Wizard v1.2 flash | 97 MB |
+| `-wizard-v1.1-flash` | Only Wizard v1.1 flash | 71 MB |
+| `-wizard-v1.0-flash` | Only Wizard v1.0 flash | 71 MB |
+| `-wizard-v1.0-novice` | Only Wizard v1.0 novice | 26 MB |
+
+For example `Quillhat-mac-newest.zip` or `Quillhat-windows-wizard-v1.0-novice.zip`.
 
 You can also get the ZIP files from [Releases](https://github.com/gshs43-junyeong/quillhat-ai/releases/latest). Quillhat is not signed, so macOS may block, and Windows may warn about, a ZIP file that was downloaded with a browser.
 
