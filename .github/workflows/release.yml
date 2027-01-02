@@ -1,17 +1,54 @@
-# A tag such as v1.0.0 makes a release with a download that is ready to use.
+# A tag such as v1.0.0 makes a release with downloads that are ready to use, for Mac and Windows.
+# A branch named check/... is only built and tried, without a release.
 name: Release
 on:
   push:
     tags: ["v*"]
+    branches: ["check/**"]
 permissions:
   contents: write
 jobs:
-  mac:
-    runs-on: macos-latest
+  build:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v4
       - run: tools/package.sh
-      - run: target/package/Quillhat/quillhat --version
-      - run: gh release create "$GITHUB_REF_NAME" target/package/Quillhat-mac.zip --title "Quillhat ${GITHUB_REF_NAME#v}" --notes-file .github/release.md
+      - name: Try the lite download on the processor
+        working-directory: target/package
+        env:
+          QUILLHAT_CPU: "1"
+        run: |
+          cd Quillhat-*-lite/Quillhat
+          ./quillhat --version
+          ./quillhat serve --no-open --port 8090 &
+          sleep 5
+          curl -sf localhost:8090/api/chat -H 'Content-Type: application/json' -d '{"model":"wizard-v1.2-flash","messages":["Hello! How are you?"]}' > ../answer.txt
+          kill %1
+          cat ../answer.txt
+          grep -q '"text"' ../answer.txt && ! grep -q '"error"' ../answer.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: target/package/*.zip
+          compression-level: 0
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" out/*.zip --title "Quillhat ${GITHUB_REF_NAME#v}" --notes-file .github/release.md
         env:
           GH_TOKEN: ${{ github.token }}

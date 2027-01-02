@@ -12,6 +12,7 @@ use crate::data::clean;
 use crate::feedback::{self, Rating};
 use crate::file::Document;
 use crate::model::{Config, Model};
+use crate::about::label;
 use crate::names;
 use crate::tokenizer::Tokenizer;
 use crate::train::{self, State};
@@ -123,12 +124,6 @@ fn respond(mut out: &TcpStream, status: &str, content_type: &str, body: &[u8]) -
     Ok(out.write_all(body)?)
 }
 
-/// "wizard-v1.0-flash" -> "Wizard v1.0 flash"
-fn label(id: &str) -> String {
-    let s = id.replace(['-', '_'], " ");
-    let mut c = s.chars();
-    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
-}
 
 fn list_models(dir: &Path) -> Vec<Value> {
     let mut all: Vec<Value> = fs::read_dir(dir)
@@ -183,6 +178,7 @@ impl Server {
 
         let name: String = req.name.trim().chars().filter(|c| !c.is_control()).take(30).collect();
         let mut session = Session::from_messages(Some(name).filter(|n| !n.is_empty()), &req.messages);
+        session.model = Some(label(&req.model));
         if !req.file.trim().is_empty() {
             session.file = Some(Document::new(&req.file)).filter(|d| !d.is_empty());
         }
@@ -279,15 +275,48 @@ impl Server {
     }
 }
 
+/// Opens `url` in the browser.
+fn show(url: &str) {
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("cmd").args(["/C", "start", "", url]).status();
+    #[cfg(not(target_os = "windows"))]
+    let _ = std::process::Command::new("open").arg(url).status();
+}
+
+/// Whether a Quillhat server answers on `port`: only one answers with its list of models.
+fn quillhat_on(port: u16) -> bool {
+    let Ok(mut s) = TcpStream::connect_timeout(&(std::net::Ipv4Addr::LOCALHOST, port).into(), Duration::from_secs(2)) else {
+        return false;
+    };
+    let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
+    let mut all = String::new();
+    let asked = s.write_all(format!("GET /api/models HTTP/1.1\r\nHost: localhost:{port}\r\n\r\n").as_bytes());
+    asked.is_ok() && s.read_to_string(&mut all).is_ok() && all.starts_with("HTTP/1.1 200") && all.trim_end().ends_with(']')
+}
+
+/// With `open`, as when started by a double-click: a Quillhat that already runs on one of the ten
+/// ports from `port` is opened, and otherwise the first free one of them is used.
 pub fn serve(page: PathBuf, models: PathBuf, data: &Path, port: u16, open: bool, dev: Device) -> Result<()> {
-    let listener = match TcpListener::bind(("127.0.0.1", port)) {
-        Ok(l) => l,
-        Err(e) => bail!("cannot use port {port} ({e}); choose another one with --port"),
+    let tries = if open { 10 } else { 1 };
+    let mut found = None;
+    for p in port..port.saturating_add(tries) {
+        if open && quillhat_on(p) {
+            println!("Quillhat is already running. Opening the page.");
+            show(&format!("http://localhost:{p}/index.html"));
+            return Ok(());
+        }
+        if let Ok(l) = TcpListener::bind(("127.0.0.1", p)) {
+            found = Some((l, p));
+            break;
+        }
+    }
+    let Some((listener, port)) = found else {
+        bail!("cannot use port {port}; choose another one with --port")
     };
     let url = format!("http://localhost:{port}/index.html");
     println!("Quillhat is ready: {url}\nCtrl+C stops it.");
     if open {
-        let _ = std::process::Command::new("open").arg(&url).status();
+        show(&url);
     }
     let feedback = Mutex::new(data.join("feedback.jsonl"));
     let server = Arc::new(Server { page, models, feedback, port, dev, loaded: Mutex::new(None), counter: Mutex::new(None) });
@@ -326,6 +355,10 @@ mod tests {
             counter: Mutex::new(None),
         };
         std::thread::spawn(move || listener.incoming().flatten().for_each(|s| drop(server.handle(&s))));
+        assert!(quillhat_on(port));
+        let other = TcpListener::bind("127.0.0.1:0").unwrap();
+        assert!(!quillhat_on(other.local_addr().unwrap().port()), "a port without Quillhat");
+        drop(other);
         let ask = |text: String| {
             let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
             s.write_all(text.as_bytes()).unwrap();

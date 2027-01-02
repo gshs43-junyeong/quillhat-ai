@@ -1,6 +1,6 @@
 //! Generating answers. The terminal chat and the web page both use `Session`.
 
-use crate::{calc, correct, dictionary, write};
+use crate::{about, calc, correct, dictionary, write};
 use crate::data::{clean, encode_header};
 use crate::file::{self, Document};
 use crate::model::{Cache, Model};
@@ -187,6 +187,8 @@ pub struct Usage {
 #[derive(Default)]
 pub struct Session {
     pub name: Option<String>,
+    /// The model's name, such as "Wizard v1.1 flash", for questions about the AI itself.
+    pub model: Option<String>,
     pub file: Option<Document>,
     /// Alternating messages, the human first.
     pub turns: Vec<String>,
@@ -288,7 +290,10 @@ impl Session {
         ensure!(self.turns.len() % 2 == 1, "there is no message to answer");
         let passage = self.passage();
         let question = self.turns.last().map_or("", |t| t);
-        let sure = names::answer(question, self.name.as_deref()).or_else(|| sure_answer(question, self.earlier(self.turns.len() - 1), self.said(self.turns.len() - 1), self.file.as_ref()));
+        let me = self.model.as_deref().and_then(|m| about::answer(question, m, &model.cfg));
+        let sure = me.or_else(|| names::answer(question, self.name.as_deref())).or_else(|| sure_answer(question, self.earlier(self.turns.len() - 1), self.said(self.turns.len() - 1), self.file.as_ref()));
+        // CHAT_AI_MODEL_ONLY=1 turns the program's answers off, to grade the model alone against other models.
+        let sure = sure.filter(|_| std::env::var_os("CHAT_AI_MODEL_ONLY").is_none());
         if let Some(a) = sure {
             let input = self.prompt(tok, passage.as_deref(), model.cfg.ctx - s.max_tokens).len();
             let usage = Usage { input, output: tok.encode(&a).len() };
@@ -331,6 +336,7 @@ pub fn read_file(path: &str) -> Result<Document> {
 pub fn interactive(
     model: &Model,
     tok: &Tokenizer,
+    label: &str,
     name: Option<String>,
     s: &Sampling,
     rng: &mut StdRng,
@@ -338,7 +344,7 @@ pub fn interactive(
 ) -> Result<()> {
     let typed = std::io::stdin().is_terminal();
     println!("Chat in English. /file notes.txt reads a file, /reset starts again, /quit ends.\n");
-    let mut session = Session { name: name.clone(), ..Session::default() };
+    let mut session = Session { name: name.clone(), model: Some(label.to_string()), ..Session::default() };
     let mut lines = std::io::stdin().lock().lines();
     loop {
         print!("You:    ");
@@ -352,7 +358,7 @@ pub fn interactive(
             "" => continue,
             "/quit" | "/exit" => break,
             "/reset" => {
-                session = Session { name: name.clone(), ..Session::default() };
+                session = Session { name: name.clone(), model: Some(label.to_string()), ..Session::default() };
                 println!("(new conversation)\n");
                 continue;
             }

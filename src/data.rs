@@ -63,18 +63,41 @@ pub fn clean(text: &str) -> String {
     let mut s = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
-            '\u{2018}' | '\u{2019}' | '\u{02BC}' | '`' => s.push('\''),
-            '\u{201C}' | '\u{201D}' => s.push('"'),
-            '\u{2013}' => s.push('-'),
-            '\u{2014}' => s.push_str(" - "),
+            '\u{2018}' | '\u{2019}' | '\u{201A}' | '\u{201B}' | '\u{2032}' | '\u{02BC}' | '`' | '\u{00B4}' => s.push('\''),
+            '\u{201C}' | '\u{201D}' | '\u{201E}' | '\u{201F}' | '\u{2033}' | '\u{00AB}' | '\u{00BB}' => s.push('"'),
+            '\u{2010}' | '\u{2011}' | '\u{2012}' | '\u{2013}' | '\u{2212}' => s.push('-'),
+            '\u{2014}' | '\u{2015}' => s.push_str(" - "),
             '\u{2026}' => s.push_str("..."),
-            'é' | 'è' | 'ê' => s.push('e'),
-            'ñ' => s.push('n'),
+            '\u{00D7}' => s.push('x'),
+            '\u{2022}' | '\u{00B7}' => s.push_str(" - "),
+            // Invisible: soft hyphen, zero-width space and joiners, byte order mark.
+            '\u{00AD}' | '\u{200B}' | '\u{200C}' | '\u{200D}' | '\u{2060}' | '\u{FEFF}' => {}
             c if c.is_whitespace() => s.push(' '),
+            c if !c.is_ascii() && plain_letter(c).is_some() => s.push_str(plain_letter(c).unwrap()),
             c => s.push(c),
         }
     }
     s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// A Latin letter with an accent, without it: "é" -> "e", "ß" -> "ss".
+fn plain_letter(c: char) -> Option<&'static str> {
+    const FROM: &str = "ÀÁÂÃÄÅàáâãäåÇçÈÉÊËèéêëÌÍÎÏìíîïÑñÒÓÔÕÖØòóôõöøÙÚÛÜùúûüÝýÿĀāĂăĄąĆćČčĎďĒēĘęĚěĞğĪīİıŁłŃńŇňŌōŐőŘřŚśŞşŠšŢţŤťŪūŮůŰűŹźŻżŽž";
+    const TO: &[&str] = &[
+        "A", "A", "A", "A", "A", "A", "a", "a", "a", "a", "a", "a", "C", "c", "E", "E", "E", "E", "e", "e", "e", "e",
+        "I", "I", "I", "I", "i", "i", "i", "i", "N", "n", "O", "O", "O", "O", "O", "O", "o", "o", "o", "o", "o", "o",
+        "U", "U", "U", "U", "u", "u", "u", "u", "Y", "y", "y", "A", "a", "A", "a", "A", "a", "C", "c", "C", "c", "D", "d",
+        "E", "e", "E", "e", "E", "e", "G", "g", "I", "i", "I", "i", "L", "l", "N", "n", "N", "n", "O", "o", "O", "o",
+        "R", "r", "S", "s", "S", "s", "S", "s", "T", "t", "T", "t", "U", "u", "U", "u", "U", "u", "Z", "z", "Z", "z", "Z", "z",
+    ];
+    match c {
+        'ß' => Some("ss"),
+        'Æ' => Some("AE"),
+        'æ' => Some("ae"),
+        'Œ' => Some("OE"),
+        'œ' => Some("oe"),
+        _ => FROM.chars().position(|f| f == c).map(|i| TO[i]),
+    }
 }
 
 /// Plain English without markup, as the AI should write it.
@@ -646,12 +669,319 @@ pub fn prepare(data: &Path, vocab_size: Option<usize>, new_words: bool) -> Resul
     Ok(())
 }
 
+// ---- Plain texts ("doc"): articles, stories and explanations, not chats ----
+
+/// Longest text that is kept; a longer one keeps its first part, up to the end of a sentence.
+const DOC_CHARS: usize = 6000;
+/// Shortest text that is kept.
+const DOC_MIN_CHARS: usize = 200;
+/// Words per shingle and hashes per text for finding near copies (MinHash, 16 bands of 4).
+const SHINGLE: usize = 5;
+const BANDS: usize = 16;
+const ROWS: usize = 4;
+
+/// Why a text was left out.
+#[derive(Default, Debug)]
+pub struct DocCount {
+    pub read: usize,
+    pub kept: usize,
+    pub short: usize,
+    pub messy: usize,
+    pub numbers: usize,
+    pub copy: usize,
+    pub eval: usize,
+    pub cut: usize,
+}
+
+fn hash64(x: u64) -> u64 {
+    // splitmix64
+    let mut z = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+fn hash_str(s: &str) -> u64 {
+    s.bytes().fold(0xCBF2_9CE4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01B3))
+}
+
+/// A cleaned text, or why it cannot be used. Lines with a web address, markup, code or other
+/// characters than plain ASCII are dropped; the text is dropped when too little of it is left.
+pub fn clean_doc(raw: &str) -> std::result::Result<(String, bool), &'static str> {
+    let mut kept = String::with_capacity(raw.len().min(DOC_CHARS + 200));
+    let (mut total, mut good) = (0usize, 0usize);
+    for line in raw.lines() {
+        let line = clean(line);
+        if line.is_empty() {
+            continue;
+        }
+        total += line.len();
+        let lower = line.to_ascii_lowercase();
+        let code = ["http", "www.", ".com", "();", "==", "&&", "def ", "function(", "return ", "#include", "\\", "_"]
+            .iter()
+            .any(|w| lower.contains(w));
+        // Footnote numbers such as "[3]" go; other brackets mean markup.
+        let line = strip_footnotes(&line);
+        if code || !is_plain(&line) || line.contains(['|', '@', '^', '~', '=']) {
+            continue;
+        }
+        good += line.len();
+        if !kept.is_empty() {
+            kept.push(' ');
+        }
+        kept.push_str(&line);
+        if kept.len() > DOC_CHARS {
+            break;
+        }
+    }
+    if total == 0 || good * 10 < total * 7 {
+        return Err("messy");
+    }
+    let cut = kept.len() > DOC_CHARS;
+    if cut {
+        let end = kept[..DOC_CHARS].rfind(['.', '!', '?']).map_or(DOC_CHARS, |i| i + 1);
+        kept.truncate(end);
+    }
+    if kept.len() < DOC_MIN_CHARS {
+        return Err("short");
+    }
+    let digits = kept.bytes().filter(u8::is_ascii_digit).count();
+    if digits * 100 > kept.len() * 5 {
+        return Err("numbers");
+    }
+    Ok((kept, cut))
+}
+
+fn strip_footnotes(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(i) = rest.find('[') {
+        let close = rest[i..].find(']').map(|j| i + j);
+        match close {
+            Some(j) if j > i + 1 && rest[i + 1..j].bytes().all(|b| b.is_ascii_digit()) => {
+                out.push_str(rest[..i].trim_end());
+                rest = &rest[j + 1..];
+            }
+            _ => {
+                out.push_str(&rest[..=i]);
+                rest = &rest[i + 1..];
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The text's band keys for near copies, and a key for exact copies.
+fn doc_keys(text: &str) -> (Vec<u64>, u64) {
+    let words: Vec<u64> = text
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(|w| hash_str(&w.to_ascii_lowercase()))
+        .collect();
+    let exact = words.iter().fold(0u64, |h, w| hash64(h ^ w));
+    let mut mins = [u64::MAX; BANDS * ROWS];
+    for sh in words.windows(SHINGLE.min(words.len()).max(1)) {
+        let base = sh.iter().fold(0u64, |h, w| hash64(h ^ w));
+        for (k, m) in mins.iter_mut().enumerate() {
+            *m = (*m).min(hash64(base ^ (k as u64).wrapping_mul(0x9E37_79B9)));
+        }
+    }
+    let bands = mins.chunks(ROWS).enumerate().map(|(b, r)| r.iter().fold(b as u64, |h, x| hash64(h ^ x))).collect();
+    (bands, exact)
+}
+
+/// Remembers the texts seen so far, to drop exact and near copies.
+#[derive(Default)]
+struct Seen {
+    bands: std::collections::HashSet<u64>,
+    exact: std::collections::HashSet<u64>,
+}
+
+impl Seen {
+    /// True when the text is new; then it is remembered.
+    fn add(&mut self, bands: &[u64], exact: u64) -> bool {
+        if self.exact.contains(&exact) || bands.iter().any(|b| self.bands.contains(b)) {
+            return false;
+        }
+        self.exact.insert(exact);
+        self.bands.extend(bands);
+        true
+    }
+}
+
+/// Reads the texts of one file: parquet (column "text"), or JSON lines (field "text").
+fn read_docs(path: &Path, mut each: impl FnMut(String) -> Result<()>) -> Result<()> {
+    match path.extension().and_then(|e| e.to_str()) {
+        Some("parquet") => read_parquet(path, &["text"], |row| match column(row, "text") {
+            Some(Field::Str(t)) => each(t.clone()),
+            _ => Ok(()),
+        }),
+        Some("jsonl") => {
+            use std::io::BufRead;
+            for line in std::io::BufReader::new(File::open(path)?).lines() {
+                let v: serde_json::Value = serde_json::from_str(&line?)?;
+                if let Some(t) = v.get("text").and_then(|t| t.as_str()) {
+                    each(t.to_string())?;
+                }
+            }
+            Ok(())
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Texts of the test sets (`data/eval_texts`: .txt with one text per line, .jsonl or .parquet with
+/// "text", or SODA-like .parquet with "dialogue"), so that training texts that copy them are dropped.
+fn eval_texts(dir: &Path) -> Result<Vec<String>> {
+    let mut out = vec![];
+    let Ok(entries) = fs::read_dir(dir) else { return Ok(out) };
+    for e in entries {
+        let p = e?.path();
+        match p.extension().and_then(|e| e.to_str()) {
+            Some("txt") => out.extend(fs::read_to_string(&p)?.lines().filter(|l| l.len() > 40).map(clean)),
+            Some("parquet") if read_parquet(&p, &["dialogue"], |_| Ok(())).is_ok() => {
+                read_parquet(&p, &["dialogue"], |row| {
+                    out.push(clean(&string_list(column(row, "dialogue")).join(" ")));
+                    Ok(())
+                })?
+            }
+            _ => read_docs(&p, |t| {
+                out.push(clean(&t));
+                Ok(())
+            })?,
+        }
+    }
+    Ok(out)
+}
+
+/// Turns the plain texts in `data/raw_docs` into `data/ready/doc_{name}.{train|test}.bin`. A file
+/// `fineweb_003.parquet` belongs to `doc_fineweb`. Each text ends with `END`; the training program
+/// packs them into windows. Uses the existing word pieces and does not touch the chat files.
+pub fn prepare_docs(data: &Path) -> Result<()> {
+    let raw = data.join("raw_docs");
+    let ready = data.join("ready");
+    let words = ready.join("tokenizer.json");
+    ensure!(words.exists(), "run `prepare` first: the word pieces in {} are needed", words.display());
+    let mut files: Vec<PathBuf> = fs::read_dir(&raw)
+        .with_context(|| format!("cannot read {}", raw.display()))?
+        .map(|e| Ok(e?.path()))
+        .collect::<Result<_>>()?;
+    files.sort();
+    let mut names: Vec<String> = files
+        .iter()
+        .filter_map(|p| Some(p.file_name()?.to_str()?.split(['_', '.']).next()?.to_string()))
+        .collect();
+    names.dedup();
+
+    // Test texts go first, so that a training text that copies one is dropped.
+    let mut seen = Seen::default();
+    let tests = eval_texts(&data.join("eval_texts"))?;
+    for t in &tests {
+        let (bands, exact) = doc_keys(t);
+        seen.add(&bands, exact);
+    }
+    let eval_bands = seen.bands.clone();
+    println!("{} test texts to keep out", tests.len());
+
+    println!("{:<14} {:>9} {:>9} {:>7} {:>7} {:>7} {:>7} {:>6} {:>13}", "source", "read", "kept", "short", "messy", "numbers", "copies", "tests", "tokens");
+    for name in names {
+        let mut count = DocCount::default();
+        let (mut train, mut test) = (vec![], vec![]);
+        let mut batch: Vec<String> = vec![];
+        let mut flush = |batch: &mut Vec<String>, count: &mut DocCount, seen: &mut Seen| -> Result<()> {
+            count.read += batch.len();
+            let cleaned: Vec<_> = batch.par_drain(..).map(|t| clean_doc(&t).map(|(c, cut)| { let k = doc_keys(&c); (c, cut, k) })).collect();
+            let mut keep = vec![];
+            for r in cleaned {
+                match r {
+                    Err("short") => count.short += 1,
+                    Err("numbers") => count.numbers += 1,
+                    Err(_) => count.messy += 1,
+                    Ok((text, cut, (bands, exact))) => {
+                        if seen.add(&bands, exact) {
+                            count.cut += cut as usize;
+                            keep.push((text, exact));
+                        } else if bands.iter().any(|b| eval_bands.contains(b)) {
+                            count.eval += 1;
+                        } else {
+                            count.copy += 1;
+                        }
+                    }
+                }
+            }
+            count.kept += keep.len();
+            let encoded: Vec<(Vec<u16>, bool)> = keep
+                .par_chunks(512)
+                .map_init(
+                    || Tokenizer::load(&words).expect("word pieces"),
+                    |tok, chunk| {
+                        chunk.iter().map(|(t, exact)| {
+                            let mut ids = tok.encode(t);
+                            ids.push(END);
+                            // 1 text in 200 is held out, picked by its content so that it stays the same.
+                            (ids, exact % 200 == 0)
+                        }).collect::<Vec<_>>()
+                    },
+                )
+                .flatten()
+                .collect();
+            for (ids, held_out) in encoded {
+                if held_out { test.extend(ids) } else { train.extend(ids) }
+            }
+            Ok(())
+        };
+        for p in files.iter().filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.split(['_', '.']).next() == Some(&name))) {
+            read_docs(p, |t| {
+                batch.push(t);
+                if batch.len() >= 20_000 {
+                    flush(&mut batch, &mut count, &mut seen)?;
+                }
+                Ok(())
+            })
+            .with_context(|| format!("in {}", p.display()))?;
+        }
+        flush(&mut batch, &mut count, &mut seen)?;
+        let tokens = train.len() + test.len();
+        TokenFile::new(train).save(&ready.join(format!("doc_{name}.train.bin")))?;
+        TokenFile::new(test).save(&ready.join(format!("doc_{name}.test.bin")))?;
+        println!(
+            "{:<14} {:>9} {:>9} {:>7} {:>7} {:>7} {:>7} {:>6} {:>13}",
+            format!("doc_{name}"), count.read, count.kept, count.short, count.messy, count.numbers, count.copy, count.eval, tokens
+        );
+    }
+    println!("Ready: {}", ready.display());
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn turns(c: &Chat) -> Vec<String> {
         c.turns.iter().map(|t| t.replace(NAME_MARK, "{name}")).collect()
+    }
+
+    #[test]
+    fn clean_writes_plain_ascii() {
+        assert_eq!(clean("Caf\u{e9} \u{201C}na\u{ef}ve\u{201D} \u{2014} 3\u{d7}4\u{2026}"), "Cafe \"naive\" - 3x4...");
+        assert_eq!(clean("Stra\u{df}e, \u{141}\u{f3}d\u{17a}, soft\u{ad}ware"), "Strasse, Lodz, software");
+    }
+
+    #[test]
+    fn docs_are_cleaned_and_copies_found() {
+        let text = "Plants make their own food. They use light from the sun, water and air. [2]\nSee https://example.com for more.\nThis is why leaves are green and turn toward the light. Most plants also need soil, which gives them minerals and holds their roots in place.";
+        let (doc, cut) = clean_doc(text).unwrap();
+        assert!(!cut && !doc.contains("http") && !doc.contains("[2]") && doc.starts_with("Plants make"));
+        assert_eq!(clean_doc("short text"), Err("short"));
+        assert_eq!(clean_doc(&"1234 5678 9012 apples. ".repeat(20)), Err("numbers"));
+        assert_eq!(clean_doc(&"int x = 3; return x;\n".repeat(20)), Err("messy"));
+        let mut seen = Seen::default();
+        let near = doc.replace("green", "very green");
+        let (b1, e1) = doc_keys(&doc);
+        let (b2, e2) = doc_keys(&near);
+        let (b3, e3) = doc_keys("A completely different text about the moon, the tides and how the sea rises and falls every day.");
+        assert!(seen.add(&b1, e1) && !seen.add(&b1, e1) && !seen.add(&b2, e2) && seen.add(&b3, e3));
     }
 
     #[test]

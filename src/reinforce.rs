@@ -21,7 +21,7 @@ use rand::rngs::StdRng;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 pub struct Options {
     pub data: PathBuf,
@@ -31,6 +31,9 @@ pub struct Options {
     pub lr: f64,
     /// The kind that half of the lessons are of.
     pub focus: Option<String>,
+    /// The share of the time that the GPU works (1 = always). After every step the program rests, so
+    /// that a big model does not make the Mac slow to use. --minutes counts only the working time.
+    pub pace: f64,
 }
 
 /// Tokens per row in a step. Every model can look back at least 384.
@@ -323,7 +326,7 @@ impl Rated {
         let mut answer = tok.encode(&clean(&mark(&r.answer, &names)));
         answer.truncate(LONGEST_ANSWER);
         let sign = if r.good? { 1.0 } else { -1.0 };
-        let session = Session { name: r.name, file: None, turns: r.messages };
+        let session = Session { name: r.name, file: None, turns: r.messages, ..Session::default() };
         let prompt = session.prompt(tok, r.source.as_deref(), LONGEST_PROMPT);
         (!answer.is_empty() && prompt.len() <= LONGEST_PROMPT).then_some(Self { prompt, answer, sign, before: 0.0 })
     }
@@ -358,7 +361,7 @@ impl Pair {
         if sure_answer(l.messages.last()?, earlier, said, None).is_some() {
             return None; // The program answers this.
         }
-        let session = Session { name: None, file: None, turns: l.messages };
+        let session = Session { name: None, file: None, turns: l.messages, ..Session::default() };
         let prompt = session.prompt(tok, None, LONGEST_PROMPT);
         let mut good = tok.encode(&clean(&l.chosen));
         good.push(END);
@@ -502,15 +505,18 @@ pub fn reinforce(o: &Options, dev: &Device) -> Result<()> {
     let mut rng = StdRng::seed_from_u64(rand::random());
     let total = o.minutes * 60.0;
     let check_every = (total / 4.0).clamp(20.0, 300.0);
-    let (began, mut last_check, mut last_log) = (Instant::now(), Instant::now(), Instant::now());
+    let (began, mut last_log) = (Instant::now(), Instant::now());
+    // Seconds spent resting (see `pace`), and the working time of the last test.
+    let (mut rested, mut checked_at) = (0.0, 0.0);
     // `step` counts from the last time that the optimizer was new.
     let (mut step, mut sum, mut count) = (0, 0.0, 0);
     let mut best = first.score();
     let mut saved = false;
     loop {
-        let used = began.elapsed().as_secs_f64();
+        let work = Instant::now();
+        let used = began.elapsed().as_secs_f64() - rested;
         let done = used >= total || stop.load(Ordering::SeqCst);
-        if step > 0 && (done || last_check.elapsed().as_secs_f64() >= check_every) {
+        if step > 0 && (done || used - checked_at >= check_every) {
             let e = examine(&model)?;
             let harmless = e.loss < first.loss + MAX_FORGET && e.reward > first.reward - if lessons.is_empty() { MAX_WORSE } else { MAX_WORSE_LESSONS };
             let better = harmless && e.score() > best + 0.005;
@@ -532,7 +538,7 @@ pub fn reinforce(o: &Options, dev: &Device) -> Result<()> {
                 opt = AdamW::new(&model)?;
                 (lr, step) = ((lr / 2.0).max(o.lr * SLOWEST), 0);
             }
-            (last_check, last_log) = (Instant::now(), Instant::now());
+            (checked_at, last_log) = (used, Instant::now());
         }
         if done {
             break;
@@ -604,9 +610,18 @@ pub fn reinforce(o: &Options, dev: &Device) -> Result<()> {
                 "{:>3.0}% | reward of new answers {:+.3} | {} left",
                 used / total * 100.0,
                 sum / count as f32,
-                minutes(total - used)
+                minutes((total - used) / o.pace)
             );
             (sum, count, last_log) = (0.0, 0, Instant::now());
+        }
+        if o.pace < 1.0 {
+            let rest = work.elapsed().as_secs_f64() * (1.0 / o.pace - 1.0);
+            let until = Instant::now() + Duration::from_secs_f64(rest);
+            // In small parts, so that Ctrl+C still stops soon.
+            while Instant::now() < until && !stop.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(200).min(until - Instant::now()));
+            }
+            rested += rest;
         }
     }
     if saved {

@@ -486,6 +486,25 @@ mod tests {
         assert_close(&full[80..], &last, 1e-4);
     }
 
+    /// Without the graphics chip, as on Windows, the model must give the same answers.
+    #[test]
+    fn the_processor_gives_the_same_answers() {
+        let (dev, cpu) = (gpu(), Device::Cpu);
+        let m = tiny(&dev);
+        let path = std::env::temp_dir().join(format!("chat-ai-cpu-{}.safetensors", std::process::id()));
+        m.save(&path).unwrap();
+        let on_cpu = Model::load(m.cfg.clone(), &path, &cpu).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let rows = [1, 2, 3, 4, 5, 6];
+        let want = flat(&m.forward(&ids(2, &rows, &dev), None).unwrap());
+        assert_close(&flat(&on_cpu.forward(&ids(2, &rows, &cpu), None).unwrap()), &want, 1e-4);
+        let full = flat(&m.forward(&ids(1, &rows, &dev), None).unwrap());
+        let mut c = Cache::default();
+        on_cpu.forward(&ids(1, &[1, 2, 3], &cpu), Some(&mut c)).unwrap();
+        let last = flat(&on_cpu.forward(&ids(1, &[4, 5, 6], &cpu), Some(&mut c)).unwrap());
+        assert_close(&last, &full[60..], 1e-4);
+    }
+
     /// The loss kernel against a plain calculation on the processor.
     #[test]
     fn loss_is_cross_entropy() {

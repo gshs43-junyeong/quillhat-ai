@@ -7,7 +7,7 @@ This page says what you may do with each part of this repository. It is a summar
 | Part | License | Use, also commercial | Change and share | What you must do |
 |---|---|---|---|---|
 | Code (`src`, `ai`, `Quillhat.command`, `tools`, `Cargo.*`), `index.html`, `intro.html`, `site`, documents | [MIT](LICENSE) | Yes | Yes | Keep the copyright notice and the license text |
-| Models (`models/wizard-v1.1-flash`, `models/wizard-v1.0-flash`, `models/wizard-v1.0-novice`) | [MIT](LICENSE) | Yes, see the note below | Yes | Keep the copyright notice and the license text |
+| Models (`models/wizard-v1.2-flash`, `models/wizard-v1.1-flash`, `models/wizard-v1.0-flash`, `models/wizard-v1.0-novice`) | [MIT](LICENSE) | Yes, see the note below | Yes | Keep the copyright notice and the license text |
 | Dictionary (`data/dictionary.txt`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the WordNet license | Yes | Yes | Name both sources, say what you changed, and keep [`data/dictionary-license.txt`](data/dictionary-license.txt). Do not use the name of Princeton in advertising |
 | Training data | Not in this repository | – | – | Get it from its source, under the license given there |
 
@@ -18,6 +18,24 @@ Everything comes **as is, without any warranty**. The models make many mistakes.
 ## Dictionary
 
 A shortened version of [Open English WordNet 2026](https://en-word.net), © the Open English WordNet team, derived from [Princeton WordNet](https://wordnet.princeton.edu/). Changes: definitions were selected and shortened, and the meanings of three words were written by hand.
+
+## Training data of Wizard v1.2 flash
+
+Stage 1, plain texts:
+
+| Dataset | Stated license | Who wrote the text | What was used and changed |
+|---|---|---|---|
+| [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu), Hugging Face | ODC-By 1.0 | People, from web pages collected by Common Crawl | Part of the sample-10BT files, short texts only. Lines with web addresses, code or markup were removed, copies were dropped |
+| [Cosmopedia](https://huggingface.co/datasets/HuggingFaceTB/cosmopedia) v0.1 (stories, wikihow, khanacademy), Hugging Face | Apache 2.0 | Mixtral 8x7B Instruct | Part of the files. Cleaned as above |
+| [SimpleStories](https://huggingface.co/datasets/SimpleStories/SimpleStories), Lennart Finke et al. | MIT | GPT-4o mini | Stories as plain text |
+| [SODA](https://huggingface.co/datasets/allenai/soda), Allen Institute for AI | CC BY 4.0 | InstructGPT | The whole train file, each dialogue with its short story, as plain text. Dialogues that are also in the test file were left out |
+| [Conversation Chronicles](https://huggingface.co/datasets/jihyoung/ConversationChronicles), Jihyoung Jang et al. | CC BY 4.0 | AI models | Sessions as plain text; the speakers are called A and B |
+
+FineWeb-Edu is made available under the ODC-By 1.0 license; its use is also subject to the [Common Crawl terms of use](https://commoncrawl.org/terms-of-use).
+
+Stage 2 used the training text of Wizard v1.1 flash (see below), with 15% of the stage 1 text mixed in.
+
+The example answers for reinforcement learning, including 792 new ones about keeping a right answer and comforting sad news, were made for this project with the help of Claude. Not used: datasets with a non-commercial or share-alike license (such as EmpatheticDialogues and DailyDialog), and test sets (Taskmaster, Topical-Chat, BLiMP and the held-out SODA dialogues).
 
 ## Training data of Wizard v1.1 flash
 

@@ -42,7 +42,7 @@ pub fn load(path: &Path) -> Vec<Rating> {
     all
 }
 
-/// A question with a good and a bad answer, from `data/lessons.jsonl`.
+/// A question with a good and a bad answer, from `data/lessons.jsonl` (see tools/make_lessons.py).
 #[derive(Clone, Debug, Deserialize)]
 pub struct Lesson {
     pub kind: String,

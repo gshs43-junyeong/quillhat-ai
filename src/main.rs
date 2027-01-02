@@ -1,5 +1,6 @@
 //! Train your own small English chat model from scratch, and talk to it.
 
+mod about;
 mod calc;
 mod chat;
 mod correct;
@@ -50,6 +51,10 @@ enum Command {
         /// Learn the word pieces again. Earlier models cannot learn from the new data then
         #[arg(long)]
         new_words: bool,
+        /// Only prepare the plain texts in data/raw_docs (articles, stories), with the existing
+        /// word pieces; the chat files stay as they are
+        #[arg(long, conflicts_with_all = ["vocab", "new_words"])]
+        docs: bool,
     },
     /// Step 2: train a model
     Train {
@@ -103,6 +108,10 @@ enum Command {
         /// Half of the lessons are of this kind, see data/lessons.jsonl
         #[arg(long, value_name = "KIND")]
         focus: Option<String>,
+        /// Percent of the time that the GPU works; the rest it pauses, so the Mac stays usable
+        /// (50 takes twice as long). --minutes counts only the working time.
+        #[arg(long, default_value_t = 100, value_parser = clap::value_parser!(u8).range(10..=100))]
+        pace: u8,
     },
     /// Step 4: open the chat page (index.html) in the browser
     Serve {
@@ -148,12 +157,19 @@ fn positive(s: &str) -> Result<f64, String> {
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    let device = || Device::new_metal(0).context("this program needs a Mac with Apple silicon");
+    // Training needs Apple's graphics chip. Answering also works on the processor, as on Windows,
+    // and there QUILLHAT_CPU=1 tries that on a Mac.
+    let device = || Device::new_metal(0).context("training needs a Mac with Apple silicon");
+    let any_device = || match std::env::var_os("QUILLHAT_CPU") {
+        None if cfg!(target_os = "macos") => device(),
+        _ => Ok(Device::Cpu),
+    };
     if matches!(cli.command, Command::Reinforce { .. } | Command::Serve { .. } | Command::Chat { .. }) {
         dictionary::load(&cli.data);
     }
     match cli.command {
-        Command::Prepare { vocab, new_words } => data::prepare(&cli.data, vocab.map(|v| v as usize), new_words),
+        Command::Prepare { docs: true, .. } => data::prepare_docs(&cli.data),
+        Command::Prepare { vocab, new_words, .. } => data::prepare(&cli.data, vocab.map(|v| v as usize), new_words),
         Command::Train { name, from, more, size, hours, steps, resume, batch, context, lr, save_minutes } => {
             let length = match (hours.or(more), steps) {
                 (Some(h), _) => Some(train::Length::Hours(h)),
@@ -178,7 +194,7 @@ fn main() -> Result<()> {
             };
             train::train(&options, &device()?)
         }
-        Command::Reinforce { name, from, minutes, lr, focus } => {
+        Command::Reinforce { name, from, minutes, lr, focus, pace } => {
             let out = cli.models.join(&name);
             let options = reinforce::Options {
                 data: cli.data.clone(),
@@ -187,18 +203,19 @@ fn main() -> Result<()> {
                 minutes,
                 lr,
                 focus,
+                pace: pace as f64 / 100.0,
             };
             reinforce::reinforce(&options, &device()?)
         }
         Command::Serve { port, no_open } => {
-            serve::serve(PathBuf::from("index.html"), cli.models, &cli.data, port, !no_open, device()?)
+            serve::serve(PathBuf::from("index.html"), cli.models, &cli.data, port, !no_open, any_device()?)
         }
         Command::Chat { name, user, temperature, top_p, seed } => {
-            let dev = device()?;
-            let (model, tok) = train::load_model(&cli.models.join(name), &dev)?;
+            let dev = any_device()?;
+            let (model, tok) = train::load_model(&cli.models.join(&name), &dev)?;
             let sampling = chat::Sampling { temperature, top_p, ..Default::default() };
             let mut rng = StdRng::seed_from_u64(seed.unwrap_or_else(rand::random));
-            chat::interactive(&model, &tok, user, &sampling, &mut rng, &dev)
+            chat::interactive(&model, &tok, &about::label(&name), user, &sampling, &mut rng, &dev)
         }
         Command::Bench { size, batch, context } => train::bench(size, context, batch, &device()?),
     }
